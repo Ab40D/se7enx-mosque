@@ -1,0 +1,108 @@
+# SE7ENX — Home Assistant automation examples (native integration).
+#
+# Entity ids assume a Home Assistant in English and an SE7ENX installation
+# named "Mosque" (the device name comes from the SE7ENX mosque name). Check
+# yours under Settings → Devices & services → SE7ENX and adjust.
+#
+# Only notice acknowledgement / read can act on SE7ENX itself (and only when
+# "Allow notice actions" is enabled in the integration options). Everything
+# else here controls YOUR Home Assistant devices, never SE7ENX hardware.
+#
+# The SE7ENX test suite validates these examples against Home Assistant's
+# automation schema and the entities the integration actually creates.
+
+- id: se7enx_lights_before_adhan
+  alias: "Hall lights on 10 minutes before the adhan"
+  description: "Uses a light controlled by Home Assistant, not by SE7ENX."
+  trigger:
+    - platform: template
+      value_template: >
+        {% set adhan = states('sensor.mosque_next_adhan') | as_datetime %}
+        {{ adhan is not none and now() >= adhan - timedelta(minutes=10) }}
+  condition:
+    - condition: state
+      entity_id: binary_sensor.mosque_simulation_mode
+      state: "off"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.prayer_hall
+      data:
+        brightness_pct: 80
+
+- id: se7enx_pause_media_at_adhan
+  alias: "Pause the living-room TV at the adhan"
+  trigger:
+    - platform: time
+      at: sensor.mosque_next_adhan
+  action:
+    - service: media_player.media_pause
+      target:
+        entity_id: media_player.living_room
+
+- id: se7enx_notice_to_phone
+  alias: "Send new SE7ENX notices to the muezzin's phone"
+  trigger:
+    - platform: state
+      entity_id: sensor.mosque_notices_awaiting_acknowledgement
+  condition:
+    - condition: template
+      value_template: >
+        {{ trigger.from_state is not none and
+           trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}
+  action:
+    - variables:
+        notice: >
+          {{ (state_attr('sensor.mosque_notices_awaiting_acknowledgement', 'notices') or []) | last }}
+    - condition: template
+      value_template: "{{ notice is mapping }}"
+    - service: notify.mobile_app_muezzin_phone
+      data:
+        title: "{{ notice.title or 'SE7ENX' }}"
+        message: "{{ notice.prayer or '' }} {{ notice.kind }} — {{ notice.due }}"
+        data:
+          actions:
+            - action: "SE7ENX_ACK_{{ notice.id }}"
+              title: "Acknowledge"
+
+- id: se7enx_ack_from_phone
+  alias: "Acknowledge an SE7ENX notice from the phone notification"
+  description: "Requires 'Allow notice actions' and a token whose role may acknowledge."
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+  condition:
+    - condition: template
+      value_template: "{{ trigger.event.data.action is string and trigger.event.data.action.startswith('SE7ENX_ACK_') }}"
+  action:
+    - service: se7enx.acknowledge_notice
+      data:
+        notice_id: "{{ trigger.event.data.action[11:] }}"
+
+- id: se7enx_building_alarm
+  alias: "SE7ENX building alarm"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.mosque_building_alarm
+      to: "on"
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "SE7ENX building alarm"
+        message: >
+          {% for a in state_attr('sensor.mosque_building_alarms', 'alarms') or [] %}
+          - {{ a.code }} {{ a.zone or a.point or '' }}
+          {% endfor %}
+
+- id: se7enx_unreachable
+  alias: "SE7ENX unreachable for 5 minutes"
+  trigger:
+    - platform: state
+      entity_id: sensor.mosque_next_prayer
+      to: "unavailable"
+      for: "00:05:00"
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "SE7ENX is unreachable"
+        message: "Home Assistant has not reached the SE7ENX server for 5 minutes."

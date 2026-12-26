@@ -1,0 +1,61 @@
+# SE7ENX public demo — /etc/systemd/system/se7enx-demo.service
+# Guide: docs/DEMO.md ("Hosting the demo"). Fictional data only; this is NOT
+# a production installation and must not run on a host that holds one.
+# Code in /opt/se7enx-demo (read-only for the service), demo data in
+# /var/lib/se7enx-demo (wiped and re-seeded at every reset), settings in
+# /etc/se7enx-demo/demo.env. Visitors reach it through a reverse proxy on the
+# same host; the service itself has no network access beyond loopback.
+[Unit]
+Description=SE7ENX public demo (fictional data, resettable)
+Documentation=file:/opt/se7enx-demo/docs/DEMO.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=se7enx-demo
+Group=se7enx-demo
+WorkingDirectory=/opt/se7enx-demo
+EnvironmentFile=/etc/se7enx-demo/demo.env
+ExecStart=/usr/bin/node /opt/se7enx-demo/scripts/demo.js --dir /var/lib/se7enx-demo/data --control-file /var/lib/se7enx-demo/control.json
+# The supervisor re-seeds and restarts the server itself after a reset.
+# Exit code 78 = the server refused an unsafe configuration: never retried.
+Restart=on-failure
+RestartSec=10s
+RestartPreventExitStatus=78
+TimeoutStopSec=20s
+UMask=0027
+StateDirectory=se7enx-demo
+StateDirectoryMode=0750
+
+# Isolation. Writes only to its state directory. No outbound connection is
+# possible: the demo makes none, and the kernel refuses every address except
+# loopback (IPAddressDeny/IPAddressAllow), in both directions.
+ReadWritePaths=/var/lib/se7enx-demo
+IPAddressDeny=any
+IPAddressAllow=localhost
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+# A public service: bounded memory and processes.
+MemoryMax=512M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

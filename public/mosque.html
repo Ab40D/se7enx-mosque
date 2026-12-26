@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>SE7ENX Mosque</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="mosque.css">
+</head>
+<body class="is-loading">
+<a class="mq-skip" href="#main" data-i18n="nav.skip"></a>
+<div class="sx-toasts" id="toasts" aria-live="polite"></div>
+
+<div class="sx-shell mq-shell">
+  <header class="sx-header mq-header">
+    <div class="mq-identity">
+      <div class="sx-brand">SE7ENX <span class="sx-badge is-accent" data-i18n="mosque.edition"></span></div>
+      <h1 class="sx-title" id="mosqueName" dir="auto" data-i18n="mosque.title"></h1>
+      <div class="sx-muted mq-dates"><span id="gregorianDate"></span> · <span id="hijriDate"></span></div>
+    </div>
+    <div class="sx-spacer"></div>
+    <div class="sx-clock sx-numeric" id="clock" aria-live="off">--:--</div>
+    <div class="mq-tools">
+      <select class="sx-select mq-auto" id="langSelect" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+      </select>
+      <button class="sx-btn sx-btn-square" id="themeBtn" type="button" data-i18n-aria="nav.theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
+      <details class="mq-user" id="userMenu">
+        <summary class="sx-btn mq-user-btn">
+          <span class="mq-avatar" id="userInitial" aria-hidden="true">·</span>
+          <span class="mq-user-text"><span id="whoami" dir="auto" class="mq-user-name"></span><span id="whoRole" class="mq-user-role"></span></span>
+        </summary>
+        <div class="mq-user-pop sx-card" role="menu">
+          <div class="sx-muted" id="userMeta"></div>
+          <a class="sx-btn" role="menuitem" href="#account" id="menuAccount" data-i18n="nav.account"></a>
+          <a class="sx-btn" role="menuitem" href="/" id="menuConsole" data-perm="settings:read" hidden data-i18n="nav.console"></a>
+          <button class="sx-btn sx-btn-danger" role="menuitem" type="button" id="logoutBtn" data-i18n="nav.signOut"></button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <nav class="mq-nav" id="nav" aria-label="Sections">
+    <a href="#overview" data-view-link="overview" data-i18n="nav.overview"></a>
+    <a href="#notices" data-view-link="notices" data-i18n="nav.notices"></a>
+    <a href="#audio" data-view-link="audio" data-i18n="nav.audio"></a>
+    <a href="#building" data-view-link="building" data-i18n="nav.building"></a>
+    <a href="#admin" data-view-link="admin" data-i18n="nav.admin"></a>
+    <a href="#account" data-view-link="account" data-i18n="nav.account"></a>
+  </nav>
+
+  <div id="banners" class="mq-banners" role="status" aria-live="polite"></div>
+
+  <div class="mq-loading" id="loading" role="status" aria-live="polite">
+    <div class="mq-spinner" aria-hidden="true"></div>
+    <span data-i18n="common.loading"></span>
+  </div>
+
+  <section class="sx-card mq-state" id="errorState" hidden role="alert">
+    <h2 class="sx-section-title" data-i18n="state.errorTitle"></h2>
+    <p class="sx-muted" id="errorDetail"></p>
+    <button class="sx-btn sx-btn-primary" type="button" id="retryBtn" data-i18n="common.retry"></button>
+  </section>
+
+  <section class="sx-card mq-state" id="deniedState" hidden role="alert">
+    <svg class="mq-state-icon" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
+      <rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="12" cy="15.5" r="1.4" fill="currentColor"/>
+    </svg>
+    <h2 class="sx-section-title" data-i18n="state.deniedTitle"></h2>
+    <p class="sx-muted" id="deniedDetail"></p>
+    <a class="sx-btn sx-btn-primary" href="#overview" data-i18n="state.deniedBack"></a>
+  </section>
+
+  <main class="mq-grid" id="main" tabindex="-1">
+    <!-- ===== Overview ===== -->
+    <section class="sx-card sx-hero mq-hero" data-view="overview" aria-labelledby="heroLabel">
+      <div class="sx-hero-label" id="heroLabel" data-i18n="dashboard.nextPrayer"></div>
+      <div class="sx-hero-name" id="heroName">—</div>
+      <div class="sx-hero-time sx-numeric" id="heroTime">--:--</div>
+      <div class="sx-hero-count sx-numeric" id="heroCount" aria-live="off"></div>
+      <div class="mq-hero-iqama sx-numeric" id="heroIqama"></div>
+    </section>
+
+    <section class="sx-card mq-prayers" data-view="overview" data-perm="prayer:read" aria-labelledby="prayersTitle">
+      <h2 class="sx-section-title" id="prayersTitle" data-i18n="mosque.today"></h2>
+      <div class="mq-table-wrap">
+        <table class="mq-table">
+          <thead><tr>
+            <th scope="col" data-i18n="mosque.colPrayer"></th>
+            <th scope="col" data-i18n="mosque.colAdhan"></th>
+            <th scope="col" data-i18n="mosque.colIqama"></th>
+            <th scope="col" data-i18n="mosque.colStatus"></th>
+          </tr></thead>
+          <tbody id="prayerRows"></tbody>
+        </table>
+      </div>
+      <form class="mq-form" id="overrideForm" data-perm="iqama:override" hidden>
+        <h3 class="mq-subtitle" data-i18n="mosque.overrideTitle"></h3>
+        <p class="sx-muted" data-i18n="mosque.overrideHelp"></p>
+        <div class="mq-row">
+          <label class="sx-field"><span data-i18n="mosque.colPrayer"></span>
+            <select class="sx-select" id="ovPrayer"></select></label>
+          <label class="sx-field"><span data-i18n="mosque.overrideDay"></span>
+            <select class="sx-select" id="ovDay">
+              <option value="today" data-i18n="mosque.dayToday"></option>
+              <option value="tomorrow" data-i18n="mosque.dayTomorrow"></option>
+            </select></label>
+          <label class="sx-field"><span data-i18n="mosque.minutesAfterAdhan"></span>
+            <input class="sx-input sx-numeric" id="ovMinutes" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+          <button class="sx-btn sx-btn-primary" type="submit" data-i18n="mosque.apply"></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="sx-card" data-view="overview" aria-labelledby="systemTitle">
+      <h2 class="sx-section-title" id="systemTitle" data-i18n="mosque.systemTitle"></h2>
+      <ul class="mq-status" id="systemList"></ul>
+      <div class="sx-muted mq-foot" id="updatedAt"></div>
+    </section>
+
+    <section class="sx-card mq-glance" data-view="overview" data-perm="bms:read" hidden aria-labelledby="glanceTitle">
+      <div class="mq-card-head">
+        <h2 class="sx-section-title" id="glanceTitle" data-i18n="bms.glanceTitle"></h2>
+        <a class="sx-btn" href="#building" data-i18n="bms.open"></a>
+      </div>
+      <div class="mq-kpis" id="bmsGlance"></div>
+    </section>
+
+    <!-- ===== Notices ===== -->
+    <section class="sx-card mq-notices mq-wide-2" data-view="notices" data-perm="notifications:read" aria-labelledby="noticesTitle">
+      <div class="mq-card-head">
+        <h2 class="sx-section-title" id="noticesTitle" data-i18n="mosque.noticesTitle"></h2>
+        <div class="mq-seg" role="group">
+          <button class="sx-btn" type="button" id="filterMine" aria-pressed="false" data-i18n="mosque.noticesMine"></button>
+          <button class="sx-btn" type="button" id="filterAll" aria-pressed="true" data-i18n="mosque.noticesAll"></button>
+        </div>
+      </div>
+      <div class="mq-summary" id="noticeSummary" aria-live="polite"></div>
+      <div id="noticeList" class="mq-notice-list"></div>
+    </section>
+
+    <section class="sx-card" data-view="notices" data-perm="notifications:send" hidden aria-labelledby="composeTitle">
+      <h2 class="sx-section-title" id="composeTitle" data-i18n="mosque.composeTitle"></h2>
+      <form class="mq-form" id="composeForm">
+        <fieldset class="mq-audience">
+          <legend data-i18n="mosque.composeAudience"></legend>
+          <label class="sx-check"><input type="checkbox" name="audience" value="imam" checked> <span data-i18n="roles.imam"></span></label>
+          <label class="sx-check"><input type="checkbox" name="audience" value="muezzin"> <span data-i18n="roles.muezzin"></span></label>
+          <label class="sx-check"><input type="checkbox" name="audience" value="operator"> <span data-i18n="roles.operator"></span></label>
+          <label class="sx-check"><input type="checkbox" name="audience" value="viewer"> <span data-i18n="roles.viewer"></span></label>
+        </fieldset>
+        <label class="sx-field" id="composeTitleField"><span data-i18n="mosque.composeTitleField"></span>
+          <input class="sx-input" id="composeTitleInput" maxlength="120" required></label>
+        <label class="sx-field" id="composeMessageField"><span data-i18n="mosque.composeMessage"></span>
+          <textarea class="sx-input" id="composeMessage" maxlength="500" rows="3"></textarea></label>
+        <label class="sx-field" id="composePresetField" hidden><span data-i18n="mosque.composePreset"></span>
+          <select class="sx-input" id="composePreset"></select></label>
+        <p class="sx-sub" id="composePresetNote" data-i18n="mosque.composePresetNote" hidden></p>
+        <button class="sx-btn sx-btn-primary" type="submit" data-i18n="mosque.send"></button>
+      </form>
+    </section>
+
+    <!-- ===== Audio ===== -->
+    <section class="sx-card mq-wide" data-view="audio" data-perm="audio:read" hidden aria-labelledby="audioTitle">
+      <div class="mq-card-head">
+        <h2 class="sx-section-title" id="audioTitle" data-i18n="audio.title"></h2>
+        <span class="sx-badge" id="audioTestMode"></span>
+      </div>
+      <p class="sx-muted" data-i18n="audio.help"></p>
+      <p class="mq-readonly" id="audioReadOnly" hidden data-i18n="audio.readOnlyHint"></p>
+      <form id="audioForm" class="mq-form">
+        <div class="mq-table-wrap">
+          <table class="mq-table mq-audio">
+            <thead><tr>
+              <th scope="col" data-i18n="mosque.colPrayer"></th>
+              <th scope="col" data-i18n="audio.enabled"></th>
+              <th scope="col" data-i18n="audio.file"></th>
+              <th scope="col" data-i18n="audio.volume"></th>
+              <th scope="col" data-i18n="audio.receiver"></th>
+              <th scope="col"><span class="mq-sr" data-i18n="audio.test"></span></th>
+            </tr></thead>
+            <tbody id="audioRows"></tbody>
+          </table>
+        </div>
+        <label class="sx-check" data-perm="audio:configure" hidden><input type="checkbox" id="audioAllowTest"> <span data-i18n="audio.allowTest"></span></label>
+        <div class="mq-row">
+          <button class="sx-btn sx-btn-primary" type="submit" id="audioSave" data-perm="audio:configure" hidden data-i18n="common.save"></button>
+        </div>
+      </form>
+      <form class="mq-form mq-upload" id="audioUploadForm" data-perm="audio:configure" hidden>
+        <h3 class="mq-subtitle" data-i18n="audio.uploadTitle"></h3>
+        <div class="mq-row">
+          <label class="sx-field"><span data-i18n="audio.uploadFile"></span>
+            <input class="sx-input" id="audioFile" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg"></label>
+          <button class="sx-btn" type="submit" data-i18n="audio.upload"></button>
+        </div>
+      </form>
+      <div class="sx-muted mq-foot" id="audioFoot"></div>
+    </section>
+
+    <!-- ===== Building ===== -->
+    <section class="sx-card mq-wide" data-view="building" data-perm="bms:read" hidden aria-labelledby="bmsTitle">
+      <div class="mq-card-head">
+        <h2 class="sx-section-title" id="bmsTitle" data-i18n="bms.title"></h2>
+        <div class="mq-badges"><span class="sx-badge" id="bmsSource"></span><span class="sx-badge is-ok" data-i18n="bms.readOnly"></span></div>
+      </div>
+      <div class="mq-kpis" id="bmsKpis"></div>
+      <h3 class="mq-subtitle" data-i18n="bms.profileTitle"></h3>
+      <div class="mq-chart" id="bmsChart" role="img"></div>
+      <div class="mq-chart-axis sx-muted" id="bmsAxis"></div>
+      <h3 class="mq-subtitle" data-i18n="bms.zonesTitle"></h3>
+      <div class="mq-zones" id="bmsZones"></div>
+      <h3 class="mq-subtitle" data-i18n="bms.alarmsTitle"></h3>
+      <ul class="mq-alarms" id="bmsAlarms"></ul>
+      <form class="mq-form" id="bmsOverrideForm" data-perm="bms:override" hidden>
+        <h3 class="mq-subtitle" data-i18n="bms.overrideTitle"></h3>
+        <p class="sx-muted" id="bmsOverrideHelp"></p>
+        <div class="mq-row">
+          <label class="sx-field"><span data-i18n="bms.point"></span><select class="sx-select" id="bmsPoint"></select></label>
+          <label class="sx-field"><span data-i18n="bms.value"></span><input class="sx-input sx-numeric" id="bmsValue" type="number" step="1"></label>
+          <label class="sx-field"><span data-i18n="bms.minutes"></span><input class="sx-input sx-numeric" id="bmsMinutes" type="number" min="5" max="240" step="5" value="30"></label>
+          <button class="sx-btn sx-btn-primary" type="submit" data-i18n="mosque.apply"></button>
+        </div>
+      </form>
+      <form class="mq-form" id="bmsSettingsForm" data-perm="bms:configure" hidden>
+        <h3 class="mq-subtitle" data-i18n="bms.sourceTitle"></h3>
+        <div class="mq-row">
+          <label class="sx-field"><span data-i18n="bms.source"></span>
+            <select class="sx-select" id="bmsMode">
+              <option value="off" data-i18n="bms.mode.off"></option>
+              <option value="simulated" data-i18n="bms.mode.simulated"></option>
+              <option value="mqtt" data-i18n="bms.mode.mqtt"></option>
+            </select></label>
+          <button class="sx-btn" type="submit" data-i18n="common.save"></button>
+        </div>
+        <p class="sx-muted" data-i18n="bms.mqttHelp"></p>
+      </form>
+    </section>
+
+    <!-- ===== Administration ===== -->
+    <section class="sx-card mq-wide" data-view="admin" data-perm="settings:read" hidden aria-labelledby="settingsTitle">
+      <h2 class="sx-section-title" id="settingsTitle" data-i18n="mosque.settingsTitle"></h2>
+      <form class="mq-form mq-settings" id="settingsForm">
+        <div class="mq-settings-group">
+          <label class="sx-check"><input type="checkbox" id="setNoticesEnabled"> <span data-i18n="mosque.noticesEnabled"></span></label>
+          <div class="mq-row">
+            <label class="sx-field"><span data-i18n="mosque.adhanLead"></span>
+              <input class="sx-input sx-numeric" id="setAdhanLead" type="number" min="0" max="120" step="1"></label>
+            <label class="sx-field"><span data-i18n="mosque.iqamaLead"></span>
+              <input class="sx-input sx-numeric" id="setIqamaLead" type="number" min="0" max="120" step="1"></label>
+            <label class="sx-field"><span data-i18n="mosque.expiry"></span>
+              <input class="sx-input sx-numeric" id="setExpiry" type="number" min="5" max="240" step="1"></label>
+          </div>
+        </div>
+        <div class="mq-settings-group">
+          <h3 class="mq-subtitle" data-i18n="mosque.iqamaPolicy"></h3>
+          <p class="sx-muted" data-i18n="mosque.iqamaPolicyHelp"></p>
+          <div class="mq-row" id="policyRow"></div>
+        </div>
+        <button class="sx-btn sx-btn-primary" type="submit" id="settingsSave" data-perm="iqama:policy" hidden data-i18n="common.save"></button>
+      </form>
+    </section>
+
+    <section class="sx-card mq-wide" data-view="admin" data-perm="accounts:manage" hidden aria-labelledby="accountsTitle">
+      <h2 class="sx-section-title" id="accountsTitle" data-i18n="mosque.accountsTitle"></h2>
+      <div id="accountList" class="mq-accounts"></div>
+      <div id="tokenReveal" class="mq-token" hidden role="alert"></div>
+      <form class="mq-form" id="accountForm">
+        <div class="mq-row">
+          <label class="sx-field"><span data-i18n="mosque.username"></span>
+            <input class="sx-input" id="accUsername" autocomplete="off" pattern="[a-z0-9][a-z0-9._\-]{1,31}" required></label>
+          <label class="sx-field"><span data-i18n="mosque.displayName"></span>
+            <input class="sx-input" id="accDisplay" maxlength="80"></label>
+          <label class="sx-field"><span data-i18n="mosque.role"></span>
+            <select class="sx-select" id="accRole"></select></label>
+          <label class="sx-field"><span data-i18n="mosque.password"></span>
+            <input class="sx-input" id="accPassword" type="password" minlength="10" autocomplete="new-password" required></label>
+          <button class="sx-btn sx-btn-primary" type="submit" data-i18n="mosque.createAccount"></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="sx-card mq-wide" data-view="admin" data-perm="audit:read" hidden aria-labelledby="auditTitle">
+      <div class="mq-card-head">
+        <h2 class="sx-section-title" id="auditTitle" data-i18n="mosque.auditTitle"></h2>
+        <div class="mq-row mq-inline">
+          <select class="sx-select mq-auto" id="auditCategory" aria-label="Category">
+            <option value="" data-i18n="mosque.auditAll"></option>
+            <option value="notifications">notifications</option>
+            <option value="auth">auth</option>
+            <option value="admin">admin</option>
+            <option value="prayer">prayer</option>
+            <option value="audio">audio</option>
+            <option value="bms">bms</option>
+            <option value="device">device</option>
+            <option value="trigger">trigger</option>
+          </select>
+          <button class="sx-btn" type="button" id="auditRefresh" data-i18n="mosque.refresh"></button>
+        </div>
+      </div>
+      <div class="mq-audit-wrap"><table class="mq-table mq-audit"><tbody id="auditRows"></tbody></table></div>
+    </section>
+
+    <!-- ===== My account ===== -->
+    <section class="sx-card" data-view="account" aria-labelledby="meTitle">
+      <h2 class="sx-section-title" id="meTitle" data-i18n="mosque.myAccount"></h2>
+      <div id="meInfo" class="sx-muted"></div>
+      <form class="mq-form" id="passwordForm" hidden>
+        <h3 class="mq-subtitle" data-i18n="mosque.changePassword"></h3>
+        <label class="sx-field"><span data-i18n="mosque.currentPassword"></span>
+          <input class="sx-input" id="pwCurrent" type="password" autocomplete="current-password" required></label>
+        <label class="sx-field"><span data-i18n="mosque.newPassword"></span>
+          <input class="sx-input" id="pwNew" type="password" minlength="10" autocomplete="new-password" required></label>
+        <button class="sx-btn" type="submit" data-i18n="common.save"></button>
+      </form>
+    </section>
+
+    <section class="sx-card" data-view="account" id="sessionsCard" hidden aria-labelledby="sessionsTitle">
+      <div class="mq-card-head">
+        <h2 class="sx-section-title" id="sessionsTitle" data-i18n="session.title"></h2>
+        <button class="sx-btn" type="button" id="revokeOthers" data-i18n="session.revokeOthers"></button>
+      </div>
+      <p class="sx-muted" id="sessionTiming"></p>
+      <ul class="mq-sessions" id="sessionList"></ul>
+    </section>
+  </main>
+</div>
+<script src="mosque.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# SE7ENX wall display (optional) — /etc/systemd/system/se7enx-display.service
+# Reads prayer data from the main server: set SALAT_UPSTREAM_URL and
+# SALAT_UPSTREAM_TOKEN (a viewer account's API token) in se7enx.env.
+[Unit]
+Description=SE7ENX - wall display
+Documentation=file:/opt/se7enx/docs/INSTALL.md
+After=network-online.target se7enx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=se7enx
+Group=se7enx
+WorkingDirectory=/opt/se7enx
+EnvironmentFile=/etc/se7enx/se7enx.env
+ExecStart=/usr/bin/node /opt/se7enx/display-server.js
+Restart=on-failure
+RestartSec=5s
+
+# The display server writes nothing.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<!-- SE7ENX default backdrop (settings console banner, wall display "default background").
+     Original artwork written for SE7ENX, Apache-2.0 like the rest of the repository:
+     a deep green gradient with a faint eight-point star lattice. -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b211a"/><stop offset="1" stop-color="#173f30"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.32" r="0.6"><stop offset="0" stop-color="#c5a46d" stop-opacity="0.16"/><stop offset="1" stop-color="#c5a46d" stop-opacity="0"/></radialGradient>
+<radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>
+<pattern id="lattice" width="120" height="120" x="20" y="-40" patternUnits="userSpaceOnUse">
+<g fill="none" stroke="#c5a46d" stroke-width="1.1" stroke-opacity="0.22" stroke-linejoin="round">
+<rect x="36" y="36" width="48" height="48"/>
+<rect x="36" y="36" width="48" height="48" transform="rotate(45 60 60)"/>
+<circle cx="60" cy="60" r="11"/>
+<path d="M60 26.06V0M60 93.94V120M26.06 60H0M93.94 60H120"/>
+<circle cx="0" cy="0" r="6"/><circle cx="120" cy="0" r="6"/><circle cx="0" cy="120" r="6"/><circle cx="120" cy="120" r="6"/>
+</g>
+</pattern>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<rect width="1600" height="1000" fill="url(#lattice)"/>
+<rect width="1600" height="1000" fill="url(#glow)"/>
+<rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

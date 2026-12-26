@@ -1,0 +1,2154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b2d">
+<title data-i18n="console.title">SE7ENX — Console de configuration</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/salat.css">
+<script src="/session-guard.js"></script>
+<script>
+// Language before the first paint: stored choice, else the browser language
+// (en, ar or fr), else English. Text in another language than French stays
+// hidden until its catalogue is applied (at most 2 s).
+(function(){var s=null;try{s=localStorage.getItem("se7enx.lang")}catch(e){}
+var n=(navigator.language||"").slice(0,2),l=(s||n||"en").slice(0,2);if(l!=="ar"&&l!=="fr"&&l!=="en")l="en";
+var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";window.__consoleLang=l;
+if(l!=="fr"){h.classList.add("i18n-pending");setTimeout(function(){h.classList.remove("i18n-pending")},2000)}})();
+</script>
+</head>
+<body>
+<main>
+
+<header class="hero">
+<img src="/backdrop.svg" alt="" aria-hidden="true">
+<div class="hero-content">
+<div class="brand" data-i18n="console.brand">Espace de prière</div>
+<h1 data-i18n="console.heading">Horaires de prière</h1>
+<div class="sub" id="city"></div>
+<div class="status"><span class="dot" id="dot"></span><span id="mq"></span></div>
+</div>
+<label class="lang-switch"><span class="visually-hidden" data-i18n="console.language">Langue</span><select id="langSelect"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option></select></label>
+</header>
+
+<section class="grid">
+<div class="card next-card">
+<div class="sub" data-i18n="console.next.title">PROCHAINE PRIÈRE</div>
+<div class="next" id="next">—</div>
+<div class="countdown" id="cd" data-i18n="console.next.computing">Calcul du prochain horaire…</div>
+<div class="sub" id="jumuaLine" style="color:#dbe7df"></div>
+<div class="sub" id="nextIqamaLine" style="color:#dbe7df"></div>
+</div>
+<div class="card">
+<h2 class="card-title" data-i18n="console.today.title">Aujourd'hui</h2>
+<div id="today" class="prayer-list"></div>
+</div>
+</section>
+
+<section class="card">
+<h2 class="card-title" data-i18n="console.week.title">Planning de la semaine</h2>
+<div class="table-wrap"><table id="week"></table></div>
+</section>
+
+<details class="card">
+<summary class="card-title coda-section-toggle" data-i18n="console.location.title">⚙️ Paramètres de localisation et MAWAQIT</summary>
+<p class="sub" data-i18n="console.location.lead">Choisissez votre ville ou collez le lien MAWAQIT de votre mosquée.</p>
+<form id="settingsForm">
+  <div class="field full">
+    <label for="sourceMode" data-i18n="console.location.source">Source des horaires de prière</label>
+    <select id="sourceMode">
+      <option value="mawaqit" data-i18n="console.location.sourceMawaqit">MAWAQIT — horaires de ma mosquée</option>
+      <option value="geo" data-i18n="console.location.sourceGeo">Localisation — calcul local</option>
+    </select>
+    <p class="sub" data-i18n="console.location.sourceHelp">En mode Localisation, entrez manuellement les coordonnées de votre ville.</p>
+  </div>
+  <div class="field full" id="timezoneSettings">
+    <label data-i18n="console.location.timezone">Fuseau horaire du lieu</label>
+    <p class="sub" data-i18n="console.location.timezoneHelp">Détection automatique selon la latitude et la longitude.</p>
+    <p id="timezoneClock" class="sub" aria-live="off" data-i18n="console.location.clockLoading">Heure locale du lieu : chargement…</p>
+  </div>
+<div class="settings-grid">
+<div class="field">
+<label for="setCity" data-i18n="console.location.city">Ville</label>
+<input id="setCity" required maxlength="80">
+</div>
+<div class="field" id="geoLatField">
+  <label for="setLat" data-i18n="console.location.latitude">Latitude</label>
+<input id="setLat" type="number" step="any" min="-90" max="90" required>
+</div>
+<div class="field" id="geoLonField">
+  <label for="setLon" data-i18n="console.location.longitude">Longitude</label>
+<input id="setLon" type="number" step="any" min="-180" max="180" required>
+</div>
+<div class="field full" id="calculationMethodField">
+  <label for="calculationMethod" data-i18n="console.location.method">Méthode de calcul des horaires</label>
+  <select id="calculationMethod">
+    <option value="UOIF" data-i18n="console.location.uoifDefault">UOIF / CFCM — France (défaut)</option>
+    <option value="MWL" data-i18n="methods.MWL">Muslim World League</option>
+    <option value="ISNA" data-i18n="methods.ISNA">Canada / ISNA — Amérique du Nord</option>
+    <option value="UMM_AL_QURA" data-i18n="methods.UMM_AL_QURA">Umm al-Qura — Arabie saoudite</option>
+    <option value="EGYPT" data-i18n="methods.EGYPT">Autorité égyptienne</option>
+    <option value="KARACHI" data-i18n="methods.KARACHI">Karachi — Pakistan</option>
+    <option value="ALGERIA" data-i18n="methods.ALGERIA">Ministère des Affaires religieuses — Algérie</option>
+    <option value="DUBAI" data-i18n="methods.DUBAI">Dubai</option>
+    <option value="KUWAIT" data-i18n="methods.KUWAIT">Kuwait</option>
+    <option value="QATAR" data-i18n="methods.QATAR">Qatar</option>
+    <option value="SINGAPORE" data-i18n="methods.SINGAPORE">Singapore</option>
+    <option value="TURKEY" data-i18n="methods.TURKEY">Turkey</option>
+    <option value="TEHRAN" data-i18n="methods.TEHRAN">Tehran</option>
+    <option value="MOONSIGHTING" data-i18n="methods.MOONSIGHTING">Moonsighting Committee</option>
+  </select>
+  <p class="sub" data-i18n="console.location.methodHelp">Cette méthode est utilisée uniquement en mode Localisation.</p>
+</div>
+<div class="field full" id="mawaqitField">
+  <label for="setMawaqit" data-i18n="console.location.mawaqitUrl">Lien de la mosquée MAWAQIT</label>
+<input id="setMawaqit" type="url" placeholder="https://mawaqit.net/fr/...">
+<a href="https://mawaqit.net/fr" target="_blank" rel="noopener noreferrer" data-i18n="console.location.mawaqitSearch">Rechercher ma mosquée sur MAWAQIT</a>
+</div>
+</div>
+
+
+  <button class="submit" type="submit" data-i18n="console.location.save">Enregistrer les paramètres</button>
+  <span id="settingsStatus" class="sub" role="status"></span>
+</form>
+
+
+  <h3 class="card-title" style="margin-top:22px" data-i18n="console.mqtt.title">⌁ Configuration MQTT Broker</h3>
+  <form id="mqttForm">
+    <div class="settings-grid">
+      <div class="field"><label for="mqttHost" data-i18n="console.mqtt.host">Adresse IP ou nom du broker</label>
+        <input id="mqttHost" required placeholder="mosquitto.local"></div>
+      <div class="field"><label for="mqttPort" data-i18n="console.common.port">Port</label>
+        <input id="mqttPort" type="number" min="1" max="65535" required value="1883"></div>
+      <div class="field"><label for="mqttUser" data-i18n="console.mqtt.user">Utilisateur</label>
+        <input id="mqttUser" autocomplete="username"></div>
+      <div class="field"><label for="mqttPass" data-i18n="console.mqtt.password">Mot de passe</label>
+        <input id="mqttPass" type="password" autocomplete="new-password"
+          placeholder="Vide = conserver le mot de passe actuel" data-i18n-placeholder="console.common.passwordKeep"></div>
+      <div class="field full"><label for="mqttBase" data-i18n="console.mqtt.base">Topic principal</label>
+        <input id="mqttBase" required value="salat"></div>
+    </div>
+    <button class="submit" type="submit" data-i18n="console.mqtt.save">Enregistrer MQTT</button>
+    <span id="mqttStatus" class="sub" role="status"></span>
+    <div id="mqttConnectionStatus" class="connection-status" aria-live="polite"><span data-i18n="console.mqtt.checking">Vérification de la connexion MQTT…</span></div>
+  </form>
+
+  <h3 class="card-title" style="margin-top:22px" data-i18n="console.knx.title">Routeur KNX IP</h3>
+  <form id="knxForm">
+    <div class="settings-grid">
+<div class="field">
+        <label for="knxMode" data-i18n="console.knx.mode">Mode de communication</label>
+        <select id="knxMode">
+          <option value="tunnel">Tunneling UDP</option>
+          <option value="routing">Routing Multicast</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="knxHost" data-i18n="console.knx.host">IP du routeur KNX</label>
+        <input id="knxHost" placeholder="192.0.2.10">
+      </div>
+      <div class="field">
+        <label for="knxPort" data-i18n="console.knx.port">Port KNX</label>
+        <input id="knxPort" type="number" min="1" max="65535" value="3671">
+      </div>
+      <div class="field" id="knxMulticastField" hidden>
+        <label for="knxMulticast" data-i18n="console.knx.multicast">Adresse multicast</label>
+        <input id="knxMulticast" value="224.0.23.12">
+      </div>
+      <div class="field" id="knxPhysField" hidden>
+        <label for="knxPhys" data-i18n="console.knx.phys">Adresse physique KNX</label>
+        <input id="knxPhys" placeholder="1.1.254">
+      </div>
+    </div>
+    <button class="submit" type="submit" data-i18n="console.knx.save">Enregistrer KNX</button>
+    <span id="knxStatus" class="sub" role="status"></span>
+    <div id="knxConnectionStatus" class="connection-status" aria-live="polite"><span data-i18n="console.knx.checking">Vérification de la connexion KNX…</span></div>
+  </form>
+
+  <h3 class="card-title" style="margin-top:22px" data-i18n="console.mpd.title">♪ Configuration MPD — lecteur audio de l'adhan</h3>
+  <form id="mpdForm">
+    <div class="settings-grid">
+      <div class="field"><label for="mpdHost" data-i18n="console.mpd.host">Adresse IP ou nom du serveur MPD</label>
+        <input id="mpdHost" required placeholder="mpd.local"></div>
+      <div class="field"><label for="mpdPort" data-i18n="console.common.port">Port</label>
+        <input id="mpdPort" type="number" min="1" max="65535" required value="6600"></div>
+      <div class="field"><label for="mpdPass" data-i18n="console.mpd.password">Mot de passe MPD (si défini)</label>
+        <input id="mpdPass" type="password" autocomplete="new-password"
+          placeholder="Vide = conserver le mot de passe actuel" data-i18n-placeholder="console.common.passwordKeep"></div>
+      <div class="field"><label for="mpdVolumeMode" data-i18n="console.mpd.volumeMode">Volume à la lecture</label>
+        <select id="mpdVolumeMode">
+          <option value="prayer" data-i18n="console.mpd.volumePrayer">Volume de chaque prière</option>
+          <option value="fixed" data-i18n="console.mpd.volumeFixed">Volume fixe MPD</option>
+          <option value="keep" data-i18n="console.mpd.volumeKeep">Ne pas toucher au volume MPD</option>
+        </select></div>
+      <div class="field"><label for="mpdFixedVolume" data-i18n="console.mpd.fixedVolume">Volume fixe (%)</label>
+        <input id="mpdFixedVolume" type="number" min="0" max="100" value="70"></div>
+      <div class="field full"><label for="mpdAudioBaseUrl" data-i18n="console.mpd.baseUrl">Adresse de ce serveur (MPD récupère le mp3 ici)</label>
+        <input id="mpdAudioBaseUrl" type="url" placeholder="http://se7enx.local:3001">
+        <div class="sub" data-i18n="console.mpd.baseUrlHint">⚠️ Adresse du serveur de l'adhan avec son port, pas l'adresse de MPD — ex. http://se7enx.local:3001 (MPD ajoute lui-même /audio/&lt;fichier&gt;)</div></div>
+      <div class="field full"><label><input type="checkbox" id="mpdEnabled"> <span data-i18n="console.mpd.enabled">Jouer l'adhan directement sur MPD (sinon commande MQTT)</span></label></div>
+      <div class="field full"><label><input type="checkbox" id="mpdRestore"> <span data-i18n="console.mpd.restore">Reprendre la lecture précédente après l'arrêt de l'adhan</span></label></div>
+    </div>
+    <button class="submit" type="submit" data-i18n="console.mpd.save">Enregistrer MPD</button>
+    <button class="submit" type="button" id="mpdTestBtn" data-i18n="console.mpd.test">Tester la connexion MPD</button>
+    <span id="mpdStatus" class="sub" role="status"></span>
+    <div id="mpdConnectionStatus" class="connection-status" aria-live="polite"><span data-i18n="console.mpd.checking">Vérification de la connexion MPD…</span></div>
+    <details style="margin-top:12px">
+      <summary class="sub" data-i18n="console.mpd.helpTitle">Aide : réglages du serveur MPD (mpd.conf)</summary>
+      <p class="sub"><span data-i18n="console.mpd.helpText1">MPD doit écouter sur le réseau et savoir lire un mp3 depuis une adresse http. Vérifiez ces lignes dans</span> <code>mpd.conf</code><span data-i18n="console.mpd.helpText2">, puis redémarrez MPD. Le test ci-dessus ne joue aucun son.</span></p>
+      <pre id="mpdConfHelp" style="white-space:pre-wrap">bind_to_address "0.0.0.0"
+port "6600"
+
+input {
+    plugin "curl"
+}
+
+decoder {
+    plugin "mad"
+    enabled "yes"
+}
+
+audio_output {
+    type "alsa"
+    name "Sortie principale"
+}</pre>
+      <button type="button" id="mpdConfCopy" data-i18n="console.mpd.copy">Copier mpd.conf</button>
+    </details>
+  </form>
+
+
+
+</details>
+
+
+<!-- CODA_DISPLAY_CONTROL_PANEL_V1 -->
+<section class="card" id="displaySettingsSection">
+<details>
+<summary class="card-title coda-section-toggle" data-i18n="console.display.title">Paramètres d'affichage — écran 3003</summary>
+<div class="ds-layout">
+<form id="displaySettingsForm">
+<details class="ds-group" open><summary data-i18n="console.display.general">Général</summary>
+<div class="settings-grid">
+<div class="field">
+<label for="dsLanguage" data-i18n="console.display.language">Langue</label>
+<select id="dsLanguage">
+<option value="fr">Français</option>
+<option value="ar">العربية</option>
+<option value="en">English</option>
+<option value="tzm">Tamazight — Tifinagh</option>
+</select>
+</div>
+<div class="field">
+<label for="dsOrientation" data-i18n="console.display.orientation">Orientation</label>
+<select id="dsOrientation">
+<option value="landscape" data-i18n="console.display.landscape">Paysage — 16:9</option>
+<option value="portrait" data-i18n="console.display.portrait">Portrait — 9:16</option>
+<option value="auto" data-i18n="console.display.auto">Automatique</option>
+</select>
+</div>
+</div><div class="settings-grid ds-checks">
+<label><input type="checkbox" id="dsAndroidTvMode" checked> <span data-i18n="console.display.androidTv">Optimisation Android TV</span></label>
+</div>
+</details>
+
+<details class="ds-group" open><summary data-i18n="console.display.shown">Éléments affichés</summary>
+<div class="settings-grid ds-checks">
+<label><input type="checkbox" id="dsShowClock" checked> <span data-i18n="console.display.clock">Horloge</span></label>
+<label><input type="checkbox" id="dsShowGregorian" checked> <span data-i18n="console.display.gregorian">Date grégorienne</span></label>
+<label><input type="checkbox" id="dsShowHijri" checked> <span data-i18n="console.display.hijri">Date hégirienne</span></label>
+<label><input type="checkbox" id="dsShowNextPrayer" checked> <span data-i18n="console.display.nextPrayer">Prochaine prière</span></label>
+<label><input type="checkbox" id="dsShowCountdown" checked> <span data-i18n="console.display.countdown">Compte à rebours</span></label>
+<label><input type="checkbox" id="dsShowSunrise" checked> <span data-i18n="console.display.sunrise">Chourouk</span></label>
+<label><input type="checkbox" id="dsShowStatus"> <span data-i18n="console.display.status">État du système</span></label>
+<label><input type="checkbox" id="dsShowFullscreenButton" checked> <span data-i18n="console.display.fullscreen">Bouton plein écran</span></label>
+</div>
+</details>
+
+<details class="ds-group"><summary data-i18n="console.display.sizes">Tailles et bordures</summary>
+<div class="settings-grid">
+<div class="field">
+<label for="dsFontScale" data-i18n="console.display.fontScale">Taille générale du texte (%)</label>
+<input id="dsFontScale" type="number" min="70" max="140" value="100">
+</div>
+<div class="field">
+<label for="dsCardScale" data-i18n="console.display.cardScale">Taille des cartes (%)</label>
+<input id="dsCardScale" type="number" min="70" max="140" value="100">
+</div>
+<div class="field">
+<label for="dsSpacing" data-i18n="console.display.spacing">Espacement des éléments (px)</label>
+<input id="dsSpacing" type="number" min="0" max="48" value="12">
+</div>
+<div class="field">
+<label for="dsBorderWidth" data-i18n="console.display.borderWidth">Épaisseur des bordures (px)</label>
+<input id="dsBorderWidth" type="number" min="0" max="8" value="1">
+</div>
+</div>
+</details>
+
+<details class="ds-group"><summary data-i18n="console.display.colors">Couleurs et transparence</summary>
+<div class="settings-grid">
+<div class="field">
+<label for="dsBackgroundColor" data-i18n="console.display.backgroundColor">Couleur de fond</label>
+<input id="dsBackgroundColor" type="color" value="#020805">
+</div>
+<div class="field">
+<label for="dsOverlayColor" data-i18n="console.display.overlayColor">Couleur du voile</label>
+<input id="dsOverlayColor" type="color" value="#00230f">
+</div>
+<div class="field">
+<label for="dsOverlayOpacity" data-i18n="console.display.overlayOpacity">Opacité du voile (%)</label>
+<input id="dsOverlayOpacity" type="number" min="0" max="100" value="70">
+</div>
+<div class="field">
+<label for="dsTextColor" data-i18n="console.display.textColor">Couleur du texte</label>
+<input id="dsTextColor" type="color" value="#ffffff">
+</div>
+<div class="field">
+<label for="dsTitleColor" data-i18n="console.display.titleColor">Couleur des titres et de l'heure</label>
+<input id="dsTitleColor" type="color" value="#f3dfaa">
+</div>
+<div class="field">
+<label for="dsAccentColor" data-i18n="console.display.accentColor">Couleur principale</label>
+<input id="dsAccentColor" type="color" value="#d3b76d">
+</div>
+<div class="field">
+<label for="dsCardColor" data-i18n="console.display.cardColor">Couleur des cartes</label>
+<input id="dsCardColor" type="color" value="#ffffff">
+</div>
+<div class="field">
+<label for="dsPrayerCardColor" data-i18n="console.display.prayerCardColor">Couleur des cartes des prières</label>
+<input id="dsPrayerCardColor" type="color" value="#ffffff">
+</div>
+<div class="field">
+<label for="dsNextCardColor" data-i18n="console.display.nextCardColor">Couleur de la prochaine prière</label>
+<input id="dsNextCardColor" type="color" value="#d3b76d">
+</div>
+<div class="field">
+<label for="dsCardOpacity" data-i18n="console.display.cardOpacity">Transparence des cartes (%)</label>
+<input id="dsCardOpacity" type="number" min="0" max="100" value="12">
+</div>
+<div class="field">
+<label for="dsBorderColor" data-i18n="console.display.borderColor">Couleur des bordures</label>
+<input id="dsBorderColor" type="color" value="#ffffff">
+</div>
+</div>
+</details>
+
+<details class="ds-group"><summary data-i18n="console.display.background">Image de fond</summary>
+<div class="settings-grid">
+<div class="field">
+<label for="dsBackgroundMode" data-i18n="console.display.backgroundMode">Fond d'écran</label>
+<select id="dsBackgroundMode">
+<option value="photo" data-i18n="console.display.bgPhoto">Fond par défaut</option>
+<option value="custom" data-i18n="console.display.bgCustom">Photo personnalisée</option>
+<option value="color" data-i18n="console.display.bgColor">Couleur unie</option>
+</select>
+</div>
+<div class="field">
+<label for="dsBackgroundPosition" data-i18n="console.display.position">Position de la photo</label>
+<select id="dsBackgroundPosition">
+<option value="center" data-i18n="console.display.posCenter">Centre</option>
+<option value="top" data-i18n="console.display.posTop">Haut</option>
+<option value="bottom" data-i18n="console.display.posBottom">Bas</option>
+<option value="left" data-i18n="console.display.posLeft">Gauche</option>
+<option value="right" data-i18n="console.display.posRight">Droite</option>
+</select>
+</div>
+</div>
+<div class="field"><label for="dsBackgroundFile" data-i18n="console.display.upload">Importer une photo (JPEG, PNG ou WebP — 8 Mo maximum)</label>
+<input id="dsBackgroundFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="submit" type="button" id="dsUpload" data-i18n="console.display.uploadBtn">Téléverser la photo</button></div>
+</details>
+
+<details class="ds-group"><summary data-i18n="console.display.order">Ordre des éléments</summary>
+<ol id="dsLayoutOrder" class="settings-grid"></ol>
+</details>
+
+<div class="ds-actions">
+<button class="submit" type="submit" data-i18n="console.common.save">Enregistrer</button>
+<button class="ds-reset" type="button" id="dsReset" data-i18n="console.common.reset">Réinitialiser</button>
+<span id="dsStatus" class="sub" role="status" aria-live="polite"></span>
+</div>
+</form>
+<div class="ds-preview">
+<div id="dsFrameBox"><iframe id="dsPreview" title="Aperçu écran 3003" data-i18n-title="console.display.previewTitle" loading="lazy"></iframe></div>
+<p class="sub" data-i18n="console.display.previewHelp">Aperçu de l'écran 3003. Il peut prendre quelques secondes.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="card" id="prayer-outputs-section">
+  <details>
+    <summary class="card-title coda-section-toggle" data-i18n="console.outputs.title">Sorties par prière — MQTT / KNX / Audio</summary>
+  <p class="sub" data-i18n="console.outputs.lead">Chaque prière a ses propres sorties : MQTT, KNX et audio de l'adhan vers un récepteur du réseau découvert automatiquement (TV, MPD, DLNA, Home Assistant…). Configurez uniquement les Group Addresses et DPT correspondant réellement à vos actionneurs.</p>
+  <div class="receiver-bar">
+    <button type="button" id="audioDiscoverBtn" data-i18n="console.outputs.discover">🔎 Relancer la découverte</button>
+    <span id="audioDiscoverStatus" class="sub" role="status" aria-live="polite"><span data-i18n="console.outputs.discoverLoading">Récepteurs audio : chargement…</span></span>
+  </div>
+  <div id="audioStaleList" class="sub"></div>
+  <div class="settings-grid">
+    <div class="field"><label for="audioUploadFile" data-i18n="console.outputs.uploadFile">Fichier adhan (mp3/wav/ogg, 20 Mo max)</label>
+    <input type="file" id="audioUploadFile" accept=".mp3,.wav,.ogg,audio/*"></div>
+  </div>
+  <button type="button" id="audioUploadBtn" data-i18n="console.outputs.upload">Envoyer</button>
+  <button type="button" id="audioStopBtn" data-i18n="console.outputs.stop">Arrêter l'audio</button>
+  <form id="outputsForm">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="console.outputs.colPrayer">Prière</th><th data-i18n="console.outputs.colTopic">Topic MQTT</th><th data-i18n="console.outputs.colMessage">Message MQTT</th><th data-i18n="console.outputs.colKnx">Sorties KNX multiples</th><th data-i18n="console.outputs.colAudio">Sortie audio — adhan</th>
+        </tr></thead>
+        <tbody id="outputsBody"></tbody>
+      </table>
+    </div>
+    <button class="submit" type="submit" data-i18n="console.outputs.save">Enregistrer le tableau des prières</button>
+    <span id="outputsStatus" class="sub" role="status"></span>
+  </form>
+  </details>
+</section>
+
+<section class="card" id="coda-trigger-ui">
+  <details><summary class="card-title coda-section-toggle" data-i18n="console.triggers.title">Déclencheurs manuels &amp; programmés</summary>
+  <p class="sub" data-i18n="console.triggers.lead">Stage — communications réelles MQTT et KNX.</p>
+
+  <form id="triggerForm">
+    <input type="hidden" id="triggerId">
+    <div class="field">
+      <label for="triggerName" data-i18n="console.triggers.name">Nom du déclencheur</label>
+      <input id="triggerName" required maxlength="80" placeholder="Ex. Éclairage après la prière" data-i18n-placeholder="console.triggers.namePlaceholder">
+    </div>
+
+
+    <div class="field">
+      <label for="triggerTimes" data-i18n="console.triggers.times">Heures (HH:MM, séparées par des virgules)</label>
+      <input id="triggerTimes" required placeholder="07:00, 12:30, 19:45">
+    </div>
+
+    <div class="field">
+      <label data-i18n="console.triggers.days">Jours de répétition</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <label><input type="checkbox" class="triggerDay" value="1" checked> <span data-i18n="console.triggers.mon">Lun</span></label>
+        <label><input type="checkbox" class="triggerDay" value="2" checked> <span data-i18n="console.triggers.tue">Mar</span></label>
+        <label><input type="checkbox" class="triggerDay" value="3" checked> <span data-i18n="console.triggers.wed">Mer</span></label>
+        <label><input type="checkbox" class="triggerDay" value="4" checked> <span data-i18n="console.triggers.thu">Jeu</span></label>
+        <label><input type="checkbox" class="triggerDay" value="5" checked> <span data-i18n="console.triggers.fri">Ven</span></label>
+        <label><input type="checkbox" class="triggerDay" value="6" checked> <span data-i18n="console.triggers.sat">Sam</span></label>
+        <label><input type="checkbox" class="triggerDay" value="0" checked> <span data-i18n="console.triggers.sun">Dim</span></label>
+      </div>
+    </div>
+
+    <hr>
+    <h3>MQTT</h3>
+    <div class="field">
+      <label for="triggerMqttTopic" data-i18n="console.triggers.mqttTopic">Topic (sans le préfixe de base)</label>
+      <input id="triggerMqttTopic" placeholder="ex. fajr" data-i18n-placeholder="console.common.example" data-i18n-value="fajr">
+    </div>
+    <div class="field">
+      <label for="triggerMqttMessage" data-i18n="console.triggers.mqttMessage">Message MQTT</label>
+      <input id="triggerMqttMessage" placeholder="ex. fajr" data-i18n-placeholder="console.common.example" data-i18n-value="fajr">
+    </div>
+
+    <hr>
+    <h3 data-i18n="console.triggers.knxTitle">KNX — sorties multiples</h3>
+    <p class="sub" data-i18n="console.triggers.knxLead">Configurez chaque sortie séparément. Vous pouvez ajouter plusieurs Group Addresses avec des DPT et des valeurs différents.</p>
+    <div id="triggerKnxOutputs"></div>
+    <button type="button" class="coda-add-output" onclick="triggerAddKnxOutput()">
+      <span aria-hidden="true">＋</span> <span data-i18n="console.outputs.addKnx">Ajouter une sortie KNX</span>
+    </button>
+    <p class="sub" data-i18n="console.triggers.knxNote">Les sorties configurées envoient des télégrammes KNX réels en mode Stage.</p>
+
+    <button class="submit" type="submit" data-i18n="console.triggers.save">Enregistrer le déclencheur</button>
+    <button type="button" class="submit" onclick="triggerResetForm()" data-i18n="console.triggers.new">Nouveau déclencheur</button>
+    <span id="triggerFormStatus" class="sub" role="status"></span>
+  </form>
+
+  <hr>
+  <h3 data-i18n="console.triggers.savedList">Déclencheurs enregistrés</h3>
+  <div id="triggerList" class="log"><span data-i18n="console.common.loading">Chargement…</span></div>
+
+  <hr>
+  <div class="monitor-heading">
+    <strong data-i18n="console.triggers.history">Historique des déclencheurs</strong>
+    <button type="button" class="history-delete" onclick="triggerClearHistory()" data-i18n="console.triggers.clearHistory">Effacer l’historique</button>
+  </div>
+  <div id="triggerHistory" class="log"><span data-i18n="console.common.waiting">En attente…</span></div>
+  <p id="triggerMode" class="sub"></p>
+</details>
+</section>
+
+<section class="card">
+<details><summary class="card-title coda-section-toggle coda-monitor-title" data-i18n="console.monitor.title">Monitoring — Supervision des communications</summary>
+
+<h3 class="card-title" style="margin-top:16px" data-i18n="console.monitor.mqttBroker">MQTT — Broker</h3>
+<div class="monitor-panel">
+  <div class="monitor-heading">
+    <strong data-i18n="console.monitor.mqttConnHistory">Historique des connexions Broker MQTT</strong>
+    <button type="button" onclick="clearHistory('mqtt-connection')" class="history-delete" data-i18n="console.monitor.mqttConnClear">Supprimer l’historique des connexions MQTT</button>
+  </div>
+  <div class="log" id="mqttConnectionLog"><div class="sub" data-i18n="console.common.waiting">En attente…</div></div>
+</div>
+<div class="monitor-panel">
+  <div class="monitor-heading">
+    <strong data-i18n="console.monitor.mqttMsgHistory">Historique des messages MQTT</strong>
+    <button type="button" onclick="clearHistory('mqtt-messages')" class="history-delete" data-i18n="console.monitor.mqttMsgClear">Supprimer l’historique des messages MQTT</button>
+  </div>
+  <div class="log" id="mqttMessageLog"><div class="sub" data-i18n="console.common.waiting">En attente…</div></div>
+</div>
+
+<h3 class="card-title" style="margin-top:22px" data-i18n="console.monitor.knxRouter">KNX — Routeur IP</h3>
+<div class="monitor-panel">
+  <div class="monitor-heading">
+    <strong data-i18n="console.monitor.knxConnHistory">Historique des connexions KNX</strong>
+    <button type="button" onclick="clearHistory('knx-connection')" class="history-delete" data-i18n="console.monitor.knxConnClear">Supprimer l’historique des connexions KNX</button>
+  </div>
+  <div class="log" id="knxConnectionLog"><div class="sub" data-i18n="console.common.waiting">En attente…</div></div>
+</div>
+<div class="monitor-panel">
+  <div class="monitor-heading">
+    <strong data-i18n="console.monitor.knxTelHistory">Historique des télégrammes KNX</strong>
+    <button type="button" onclick="clearHistory('knx-telegrams')" class="history-delete" data-i18n="console.monitor.knxTelClear">Supprimer l’historique des télégrammes KNX</button>
+  </div>
+  <div class="log" id="knxTelegramLog"><div class="sub" data-i18n="console.common.waiting">En attente…</div></div>
+</div>
+</details>
+</section>
+
+<section class="card" id="notificationsSection">
+<h2 class="card-title" data-i18n="notify.title">Notifications opérationnelles</h2>
+<div id="notificationsList" class="notif-list" aria-live="polite">
+  <div class="sub" data-i18n="notify.empty">Aucune notification.</div>
+</div>
+</section>
+
+<div class="footer" id="consoleFooter"></div>
+</main>
+
+<script>
+// ---- i18n (en / ar / fr): same catalogues and conventions as /home and /mosque.
+// Static text carries data-i18n*; script text goes through tx(). Server error
+// texts are French: a known error code is translated, otherwise the text is
+// shown as a detail after a translated lead.
+const DIRS = { en: 'ltr', ar: 'rtl', fr: 'ltr' };
+const CATALOGS = {};
+let LOCALE = window.__consoleLang || 'en';
+const consoleI18nHooks = [];
+function tx(key, params) {
+  const lookup = (cat, k) => k.split('.').reduce((c, p) => (c && typeof c === 'object') ? c[p] : undefined, cat);
+  const raw = lookup(CATALOGS[LOCALE], key) ?? lookup(CATALOGS.en, key) ?? key;
+  if (!params) return String(raw);
+  return String(raw).replace(/\{(\w+)\}/g, (m, k) => params[k] !== undefined && params[k] !== null ? params[k] : m);
+}
+function hasTx(key) { return tx(key) !== key; }
+function applyI18n() {
+  const set = (el, key, fn) => { if (hasTx(key)) fn(tx(key, el.dataset.i18nValue !== undefined ? { value: el.dataset.i18nValue } : undefined)); };
+  document.querySelectorAll('[data-i18n]').forEach(el => set(el, el.dataset.i18n, v => { el.textContent = v; }));
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => set(el, el.dataset.i18nPlaceholder, v => { el.placeholder = v; }));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => set(el, el.dataset.i18nTitle, v => { el.title = v; }));
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => set(el, el.dataset.i18nAlt, v => { el.alt = v; }));
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => set(el, el.dataset.i18nAria, v => { el.setAttribute('aria-label', v); }));
+}
+async function setConsoleLocale(l, persist) {
+  l = DIRS[l] ? l : 'en';
+  try {
+    if (!CATALOGS[l]) CATALOGS[l] = await (await fetch('/locales/' + l + '.json', { cache: 'no-store' })).json();
+    if (!CATALOGS.en) CATALOGS.en = l === 'en' ? CATALOGS[l] : await (await fetch('/locales/en.json', { cache: 'no-store' })).json();
+  } catch (_) { /* catalogue unavailable: the static French text stays */ }
+  LOCALE = l;
+  if (persist) { try { localStorage.setItem('se7enx.lang', l); } catch (_) {} }
+  document.documentElement.lang = l;
+  document.documentElement.dir = DIRS[l];
+  const sel = document.getElementById('langSelect');
+  if (sel) sel.value = l;
+  applyI18n();
+  document.documentElement.classList.remove('i18n-pending');
+  for (const fn of consoleI18nHooks) { try { fn(); } catch (e) { console.error(e); } }
+}
+// Dates and times in the chosen language (Arabic with Latin digits, as on /mosque).
+function intlLocale() { return LOCALE === 'ar' ? 'ar-u-nu-latn' : (LOCALE === 'fr' ? 'fr-FR' : 'en-GB'); }
+function fmtDateTime(value) {
+  const d = new Date(value);
+  return Number.isFinite(d.getTime()) ? d.toLocaleString(intlLocale()) : '';
+}
+function prayerName(p) {
+  const k = p && p.key;
+  return (k && hasTx('prayers.' + k)) ? tx('prayers.' + k) : ((p && p.label) || k || '');
+}
+function prayerKeyName(key) { return hasTx('prayers.' + key) ? tx('prayers.' + key) : key; }
+function listJoin(items) { return items.join(LOCALE === 'ar' ? '، ' : ', '); }
+// lib/mpd.js reports connection failures in French; the known shapes are translated.
+function mpdErr(text) {
+  const m = String(text || '');
+  let r;
+  if ((r = /^MPD injoignable (\S+) — (.*)$/.exec(m))) return tx('console.mpd.errUnreachable', { endpoint: r[1], detail: r[2] });
+  if ((r = /^MPD: délai dépassé \((\S+)\)$/.exec(m))) return tx('console.mpd.errTimeout', { endpoint: r[1] });
+  if ((r = /^MPD: réponse inattendue « (.*) »$/.exec(m))) return tx('console.mpd.errUnexpected', { reply: r[1] });
+  return m;
+}
+// Statuses about a previous action are cleared when the language changes.
+consoleI18nHooks.push(() => {
+  for (const id of ['settingsStatus','mqttStatus','knxStatus','mpdStatus','outputsStatus','dsStatus','triggerFormStatus','p3-msg']) {
+    const el = document.getElementById(id); if (el) el.textContent = '';
+  }
+});
+function methodName(m) { return (m && hasTx('methods.' + m)) ? tx('methods.' + m) : (m || ''); }
+function weekdayName(day) {
+  // 2024-01-07 was a Sunday: day 0 = Sunday, as in the trigger API.
+  return new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + Number(day))));
+}
+function apiErr(d, status, fallbackKey) {
+  if (d && d.code) {
+    if (d.code === 'csrf_rejected') return tx('state.csrf');
+    if (hasTx('errors.' + d.code)) return tx('errors.' + d.code);
+  }
+  if (status === 429) return tx('state.throttled');
+  if (d && d.error) return String(d.error);
+  if (fallbackKey) return tx(fallbackKey);
+  return tx('state.requestFailed', { status });
+}
+// Operational notifications: known types are translated from their data,
+// anything else keeps the server text (same rule as /home).
+function notifText(n) {
+  const d = (n && n.data) || {};
+  const base = 'opsNotify.' + String(n.type || '');
+  const needsPrayer = /^(mqtt_offline|knx_offline|audio_failure|prayer_missed)$/.test(n.type);
+  const prayerOk = typeof d.prayer === 'string' && hasTx('prayers.' + d.prayer);
+  const version = d.latestVersion || '';
+  if (!hasTx(base + '.title') || (needsPrayer && !prayerOk) || (n.type === 'update_available' && !version)) {
+    return { title: n.title || n.type || '', message: n.message || '' };
+  }
+  const params = { prayer: prayerOk ? tx('prayers.' + d.prayer) : '', time: d.time || '', version };
+  return { title: tx(base + '.title', params), message: tx(base + '.message', params) };
+}
+const consoleI18nReady = setConsoleLocale(LOCALE, false);
+document.getElementById('langSelect').addEventListener('change', e => setConsoleLocale(e.target.value, true));
+</script>
+<script>
+let data=null;
+const $=id=>document.getElementById(id);
+let timezoneClockTimer=null;
+
+function updateTimezoneClock(){
+  const source = $("sourceMode").value;
+  const zone = source === "mawaqit"
+    ? ((data && data.mawaqitTimezone) || (data && data.tz) || "Europe/Paris")
+    : ((data && data.geoTimezone) || "Europe/Paris");
+
+  const label = source === "mawaqit"
+    ? "MAWAQIT"
+    : tx("console.location.clockGeo");
+
+  try {
+    const now = new Intl.DateTimeFormat(intlLocale(), {
+      timeZone: zone, dateStyle: "full", timeStyle: "medium"
+    }).format(new Date());
+
+    $("timezoneClock").textContent = tx("console.location.clock", { source: label, zone, now });
+  } catch (_) {
+    $("timezoneClock").textContent = tx("console.location.clockUnavailable");
+  }
+}
+consoleI18nReady.then(() => setInterval(updateTimezoneClock, 1000));
+
+function updateSourceFields(){
+  const local = $('sourceMode').value === 'geo';
+  $('geoLatField').hidden = !local;
+  $('geoLonField').hidden = !local;
+  $('mawaqitField').hidden = local;
+  $('calculationMethodField').hidden = !local;
+  $('setLat').required = local;
+  $('setLon').required = local;
+  $('setMawaqit').required = !local;
+}
+$('sourceMode').addEventListener('change', () => {
+  updateSourceFields();
+  updateTimezoneClock();
+});
+
+
+function paintConnectionStatus(id, state, error, operationError, extra) {
+  const el = $(id);
+  if (!el) return;
+
+  let status = state || 'disconnected';
+  let label = tx('console.conn.disconnected');
+  let cls = 'conn-disconnected';
+
+  if (status === 'connected') {
+    if (error || operationError) {
+      label = tx('console.conn.error');
+      cls = 'conn-error';
+    } else {
+      label = tx('console.conn.connected');
+      cls = 'conn-connected';
+    }
+  } else if (status === 'connecting' || status === 'reconnecting') {
+    label = tx('console.conn.connecting');
+    cls = 'conn-connecting';
+  } else if (status === 'disabled_safety_policy') {
+    label = tx('console.conn.disabledSafety');
+    cls = 'conn-disconnected';
+  } else if (status === 'disabled') {
+    label = tx('console.conn.disabled');
+    cls = 'conn-disconnected';
+  } else if (status === 'not_configured') {
+    label = tx('console.conn.notConfigured');
+    cls = 'conn-disconnected';
+  } else if (status === 'dry_run') {
+    label = tx('console.conn.dryRun');
+    cls = 'conn-connecting';
+  } else if (status === 'error' || error || operationError) {
+    label = tx('console.conn.error');
+    cls = 'conn-error';
+  }
+
+  el.className = 'connection-status ' + cls;
+  el.replaceChildren();
+
+  const line = document.createElement('div');
+  line.className = 'conn-line';
+  const dot = document.createElement('span');
+  dot.className = 'conn-dot';
+  const title = document.createElement('strong');
+  title.textContent = label;
+  line.append(dot, title);
+  el.append(line);
+
+  const details = [];
+  if (error) details.push(tx('console.conn.connError', { message: error }));
+  if (operationError) details.push(tx('console.conn.opError', { message: operationError }));
+  if (extra) details.push(extra);
+
+  if (details.length) {
+    const detail = document.createElement('div');
+    detail.className = 'conn-detail';
+    detail.textContent = details.join('\n');
+    el.append(detail);
+  }
+}
+
+async function refreshConnectionStatuses() {
+  try {
+    const [connResponse, outputResponse, planningResponse] = await Promise.all([
+      fetch('/api/connections', {cache:'no-store'}),
+      fetch('/api/outputs', {cache:'no-store'}),
+      fetch('/api/planning', {cache:'no-store'})
+    ]);
+
+    if (!connResponse.ok) throw new Error('Connections HTTP ' + connResponse.status);
+    if (!outputResponse.ok) throw new Error('Outputs HTTP ' + outputResponse.status);
+    if (!planningResponse.ok) throw new Error('Planning HTTP ' + planningResponse.status);
+
+    const c = await connResponse.json();
+    const outputs = await outputResponse.json();
+    const planning = await planningResponse.json();
+    const k = outputs.knx || {};
+
+    const mqttHost = planning.mqttHost || tx('console.conn.noIp');
+    const mqttPort = planning.mqttPort || 1883;
+    const mqttBase = planning.base || 'salat';
+    const mqttText = tx('console.conn.mqttDetail', { host: mqttHost, port: mqttPort, base: mqttBase });
+
+    paintConnectionStatus(
+      'mqttConnectionStatus',
+      c.mqtt,
+      c.mqttError,
+      c.mqttOperationError,
+      mqttText
+    );
+
+    const mode = k.mode === 'routing' ? 'routing' : 'tunnel';
+    const port = k.port || 3671;
+    let modeText = '';
+
+    if (mode === 'routing') {
+      const multicast = k.multicast || '224.0.23.12';
+      modeText = tx(c.knx === 'connected' ? 'console.conn.modeActive' : 'console.conn.modeSelected',
+        { mode: 'Routing Multicast — ' + multicast + ':' + port });
+    } else {
+      const host = k.host || tx('console.conn.noIp');
+      modeText = tx(c.knx === 'connected' ? 'console.conn.modeActive' : 'console.conn.modeSelected',
+        { mode: 'Tunneling UDP — ' + host + ':' + port });
+    }
+
+    // P0 policy visibility: distinguish disabled-by-safety-policy from
+    // not-configured and real connection failures.
+    if (c.knx === 'disabled_safety_policy') {
+      modeText += '\n' + tx('console.conn.knxPolicyOff');
+    } else if (c.knxProductionEnabled === true && !c.knxStage) {
+      modeText += '\n' + tx('console.conn.knxPolicyOn');
+    }
+
+    paintConnectionStatus(
+      'knxConnectionStatus',
+      c.knx,
+      c.knxError,
+      c.knxOperationError,
+      modeText
+    );
+  } catch (e) {
+    paintConnectionStatus('mqttConnectionStatus', 'error', tx('console.conn.readFailed', { message: e.message }), '', '');
+    paintConnectionStatus('knxConnectionStatus', 'error', tx('console.conn.readFailed', { message: e.message }), '', '');
+  }
+}
+
+async function load(){
+  data=await (await fetch('/api/planning')).json();
+  $('sourceMode').value = data.source === 'geo' ? 'geo' : 'mawaqit';
+  updateSourceFields();
+  updateTimezoneClock();
+  $('city').textContent=data.locationLabel || data.city;
+  $('setCity').value=data.cityLabel || data.city;
+  const mpd=data.mpd||{};
+  $('mpdHost').value=mpd.host||'';
+  $('mpdPort').value=mpd.port||6600;
+  $('mpdAudioBaseUrl').value=mpd.audioBaseUrl||'';
+  $('mpdEnabled').checked=mpd.enabled===true;
+  $('mpdPass').value='';
+  consolePw.mpd = mpd.hasPassword === true;
+  $('mpdVolumeMode').value=mpd.volumeMode||'prayer';
+  $('mpdFixedVolume').value=mpd.fixedVolume??70;
+  $('mpdRestore').checked=mpd.restorePrevious===true;
+  renderJumua();
+  $('setLat').value=data.lat;
+  $('setLon').value=data.lon;
+  $('calculationMethod').value=data.calculationMethod || 'UOIF';
+  $('setMawaqit').value=data.mawaqitUrl || '';
+  const mc = data.mqttPublicConfig || {};
+  $('mqttHost').value=mc.host || data.mqttHost || '';
+  $('mqttPort').value=mc.port || data.mqttPort || 1883;
+  $('mqttUser').value=mc.user || data.mqttUser || '';
+  $('mqttBase').value=data.base || 'salat';
+  $('mqttPass').value='';
+  consolePw.mqtt = Boolean(mc.passwordConfigured || data.mqttPasswordConfigured);
+  renderPasswordPlaceholders();
+  await loadOutputSettings();
+  renderHeaderStatus();
+  $('dot').className='dot'+(data.mqtt?' ok':'');
+  renderWeek();
+  renderFooter();
+  consoleLogs = (data.history || []).slice().reverse();
+  renderLogs();
+  tick();
+}
+
+// ---- rendering helpers that follow the language (re-run on a language switch)
+const consolePw = { mqtt: false, mpd: false };
+let consoleLogs = [];
+function renderPasswordPlaceholders() {
+  $('mqttPass').placeholder = tx(consolePw.mqtt ? 'console.mqtt.passwordSet' : 'console.mqtt.passwordNone');
+  $('mpdPass').placeholder = tx(consolePw.mpd ? 'console.mpd.passwordSaved' : 'console.mpd.passwordNone');
+}
+function renderJumua() {
+  if (!data) return;
+  const j = data.jumua;
+  if (!j || !j.time) { $('jumuaLine').textContent = ''; return; }
+  let day = '';
+  if (j.day) {
+    try { day = ' (' + new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(j.day + 'T12:00:00Z')) + ')'; }
+    catch (_) { day = ' (' + j.day + ')'; }
+  }
+  $('jumuaLine').textContent = tx('console.next.jumua', { time: j.time + day }) + (j.configured ? '' : tx('console.next.jumuaDhuhr'));
+}
+function renderHeaderStatus() {
+  if (!data) return;
+  const st = data.mqttState === 'disabled' ? 'disabled' : (data.mqtt ? 'connected' : 'offline');
+  const method = data.source === 'geo'
+    ? tx('console.methodGeo', { method: methodName(data.calculationMethod), madhab: tx(data.madhab === 'Hanafi' ? 'wizard.madhabHanafi' : 'wizard.madhabShafi') })
+    : (data.mawaqitMosque ? 'MAWAQIT — ' + data.mawaqitMosque : tx('console.mawaqitUnavailable'));
+  $('mq').textContent = tx('console.mqLine', { state: tx('console.mqState.' + st), base: data.base, method });
+}
+function renderFooter() {
+  if (!data) return;
+  $('consoleFooter').textContent = tx(data.source === 'geo' ? 'console.footer.geo' : 'console.footer.mawaqit');
+}
+function renderWeek() {
+  if (!data) return;
+  const labels = data.days?.[0]?.prayers?.length
+    ? data.days[0].prayers.map(p => prayerName(p))
+    : ['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(prayerKeyName);
+  const none = escapeHtml(tx('console.week.noTimes'));
+  const rows = data.days?.length
+    ? data.days.map(d => `<tr><td>${d.day.slice(5)}</td>${d.prayers.length ? d.prayers.map(p => `<td>${p.time}${p.iqama?`<div class="iqama-cell">${escapeHtml(tx('console.today.iqama', { time: p.iqama.time }))}</div>`:''}</td>`).join('') : `<td colspan="${labels.length}">${none}</td>`}</tr>`).join('')
+    : `<tr><td colspan="${labels.length + 1}">${none}</td></tr>`;
+  $('week').innerHTML = '<tr><th>' + escapeHtml(tx('console.week.day')) + '</th>' + labels.map(x => `<th>${escapeHtml(x)}</th>`).join('') + '</tr>' + rows;
+}
+function renderLogs() {
+  ['mqttConnectionLog','mqttMessageLog','knxConnectionLog','knxTelegramLog']
+    .forEach(id => { const el=$(id); if(el) el.innerHTML=''; });
+  consoleLogs.forEach(addLog);
+}
+consoleI18nHooks.push(renderPasswordPlaceholders, renderJumua, renderHeaderStatus, renderFooter, renderWeek,
+  () => { if (data) renderLogs(); }, () => { if (data) tick(); }, () => { if (data) updateTimezoneClock(); });
+
+function addLog(e){
+  const targets = {
+    'mqtt-connection':'mqttConnectionLog',
+    'mqtt-message':'mqttMessageLog',
+    'mqtt':'mqttMessageLog',
+    'knx-connection':'knxConnectionLog',
+    'knx-telegram':'knxTelegramLog',
+    'knx':'knxTelegramLog',
+    'knx-settings':'knxTelegramLog'
+  };
+
+  if (e.type === 'history-clear') {
+    const targetIds = {
+      'mqtt-connection':'mqttConnectionLog',
+      'mqtt-messages':'mqttMessageLog',
+      'knx-connection':'knxConnectionLog',
+      'knx-telegrams':'knxTelegramLog'
+    };
+    const element = $(targetIds[e.target]);
+    if (element) element.innerHTML = '<div class="sub">' + escapeHtml(tx('console.monitor.cleared')) + '</div>';
+    return;
+  }
+
+  const target = targets[e.type];
+  if (!target) return;
+  const l = $(target);
+  if (!l) return;
+  if(l.firstChild && l.firstChild.className === 'sub') l.innerHTML='';
+
+  const d=document.createElement('div');
+  const stamp = e.at || e.fired_at || new Date().toISOString();
+  const date = fmtDateTime(stamp);
+  const ev = tx('console.monitor.event');
+  const lines = [];
+
+  if(e.type === 'mqtt-connection'){
+    lines.push(`${date} | MQTT Broker | ${e.status || ev}`);
+    if(e.endpoint) lines.push(tx('console.monitor.broker', { v: e.endpoint }));
+    if(e.message) lines.push(tx('console.monitor.detail', { v: e.message }));
+  } else if(e.type === 'knx-connection' || (e.type === 'knx' && e.direction === 'status')){
+    lines.push(`${date} | KNX Router | ${e.status || ev}`);
+    if(e.mode) lines.push(tx('console.monitor.mode', { v: e.mode === 'tunnel' ? 'Tunneling' : 'Routing / Multicast' }));
+    if(e.endpoint) lines.push(tx('console.monitor.router', { v: e.endpoint }));
+    if(e.message) lines.push(tx('console.monitor.detail', { v: e.message }));
+  } else if(e.type === 'mqtt-message' || e.type === 'mqtt'){
+    lines.push(`${date} | MQTT | ${e.status || ev}`);
+    lines.push(tx('console.monitor.prayer', { v: e.prayer ? prayerName({ key: e.prayer, label: e.label }) : (e.label || '—') }));
+    if(Array.isArray(e.messages)){
+      e.messages.forEach(item => {
+        lines.push(tx('console.monitor.topic', { v: item.topic }));
+        lines.push(tx('console.monitor.message', { v: item.payload }));
+      });
+    } else {
+      (e.topics || []).forEach(topic => lines.push(tx('console.monitor.topic', { v: topic })));
+      if(e.payload !== undefined) lines.push(tx('console.monitor.message', { v: e.payload }));
+    }
+    if(e.message && e.status !== 'sent') lines.push(tx('console.monitor.detail', { v: e.message }));
+  } else {
+    lines.push(`${date} | KNX | ${tx(e.direction === 'in' ? 'console.monitor.received' : 'console.monitor.sent')} | ${e.status || ''}`);
+    lines.push(tx('console.monitor.prayer', { v: e.prayer ? prayerName({ key: e.prayer, label: e.label }) : (e.label || '—') }));
+    lines.push(tx('console.monitor.function', { v: e.functionName || '—' }));
+    lines.push(tx('console.monitor.ga', { v: e.groupAddress || tx('console.monitor.notSet') }));
+    lines.push(tx('console.monitor.dpt', { v: e.dpt || tx('console.monitor.notSet') }));
+    if(e.value !== undefined) lines.push(tx('console.monitor.value', { v: typeof e.value === 'boolean' ? (e.value ? 'ON' : 'OFF') : e.value }));
+    if(e.message) lines.push(tx('console.monitor.state', { v: e.message }));
+  }
+
+  d.textContent = lines.join('\n');
+  d.style.whiteSpace = 'pre-wrap';
+  d.style.padding = '7px 0';
+  l.prepend(d);
+}
+function tick(){
+  if(!data)return;
+  const now=Date.now();
+  const todayList=Array.isArray(data.days?.[0]?.prayers)?data.days[0].prayers:[];
+  const tomorrow=Array.isArray(data.days?.[1]?.prayers)?data.days[1].prayers:[];
+  const all=[...todayList,...tomorrow];
+  const nx=all.find(p=>new Date(p.iso)>now);
+  const nameOf = p => p.jumua ? prayerKeyName('jumua') : prayerName(p);
+
+  $('today').innerHTML=todayList.length
+    ? todayList.map(p=>`<div class="row ${nx&&nx.iso===p.iso?'on':''}"><span>${escapeHtml(nameOf(p))}</span><span>${p.time}</span>${p.iqama?`<span class="iqama-cell">${escapeHtml(tx('console.today.iqama', { time: p.iqama.time }))}</span>`:''}<button onclick="fetch('/api/test/${p.key}',{method:'POST'})" aria-label="${escapeHtml(tx('console.today.testLabel', { prayer: nameOf(p) }))}">${escapeHtml(tx('console.today.test'))}</button></div>`).join('')
+    : '<div class="sub">' + escapeHtml(tx('console.today.empty')) + '</div>';
+
+  if(nx){
+    const sec=Math.max(0,Math.floor((new Date(nx.iso)-now)/1000));
+    $('next').textContent=`${nameOf(nx)} — ${nx.time}`;
+    $('cd').textContent=tx('console.next.countdown', { h: Math.floor(sec/3600), m: String(Math.floor(sec%3600/60)).padStart(2,'0'), s: String(sec%60).padStart(2,'0') });
+    $('nextIqamaLine').textContent=nx.iqama?tx('console.next.iqama', { time: nx.iqama.time }):'';
+  } else {
+    $('next').textContent=tx('console.next.unavailable');
+    $('cd').textContent=tx('console.next.none');
+  }
+}
+
+
+function updateKnxFields(){
+  const routing = $('knxMode').value === 'routing';
+  $('knxMulticastField').hidden = !routing;
+  $('knxPhysField').hidden = !routing;
+  $('knxHost').disabled = routing;
+}
+$('knxMode').addEventListener('change', updateKnxFields);
+
+const outputKeys = [
+  ['fajr'], ['dhuhr'], ['asr'], ['maghrib'], ['isha'], ['jumua']
+];
+
+window.prayerKnxDrafts = {};
+
+// ---- Récepteurs audio réseau (découverte, à la place de l'ancienne Destination) ----
+window.audioReceivers = {devices:[], stale:[], scannedAt:null, scope:''};
+window.audioDestDevices = {};
+const PROTO_LABELS = {mpd:'MPD', mqtt:'MQTT (Home Assistant)', dlna:'DLNA / UPnP', openhome:'OpenHome',
+  airplay:'AirPlay / RAOP', cast:'Chromecast (Cast)', sendspin:'Sendspin',
+  snapcast:'Snapcast', spotify:'Spotify Connect', 'music-assistant':'Music Assistant', bluetooth:'Bluetooth'};
+function savedDestination(a){
+  const d = a && a.destination;
+  if (d && typeof d === 'object' && d.protocol) return d;
+  if (d === 'mqtt') return {deviceId:'home-assistant-mqtt', protocol:'mqtt', address:'audio/play', name:'Home Assistant (MQTT)'};
+  return {deviceId:'', protocol:'mpd', address:'', name:'MPD'};
+}
+function verifiedProtocols(dev){
+  return ((dev && dev.protocols) || []).filter(pr => pr.verification === 'verified');
+}
+function devicesForDestination(saved){
+  // Destination: récepteurs audio vérifiés uniquement. Un choix enregistré
+  // non vérifié/absent reste enregistré (voir collectDestination) mais
+  // n'apparaît pas dans la liste.
+  return (window.audioReceivers.devices || [])
+    .filter(dev => dev.classification === 'verified' && verifiedProtocols(dev).length);
+}
+window.audioSavedDest = {}; window.audioDestDirty = {};
+function savedIsVerified(saved, devices){
+  return (devices || []).some(dev => dev.id === saved.deviceId ||
+    verifiedProtocols(dev).some(pr => pr.id === saved.protocol && pr.address === saved.address));
+}
+function deviceLabel(dev){
+  const protos = verifiedProtocols(dev).map(pr => pr.label).join(' · ');
+  return (dev.online ? '● ' : '○ ') + dev.name + (dev.type ? ' — ' + dev.type : '') +
+    (dev.ip ? ' · ' + dev.ip : '') + (protos ? ' · ' + protos : '') +
+    (dev.stale ? tx('console.outputs.stale') : '');
+}
+function protocolOptionsHtml(dev, saved){
+  const protos = verifiedProtocols(dev);
+  const firstSendable = protos.find(pr => pr.sendable);
+  return protos.map(pr => {
+    const selected = saved && pr.id === saved.protocol && pr.address === saved.address
+      ? true : (!saved && firstSendable && pr.id === firstSendable.id);
+    return '<option value="'+escapeHtml(pr.id)+'"'+(selected?' selected':'')+(pr.sendable?'':' disabled')+'>'
+      +escapeHtml(pr.label)+(pr.sendable ? '' : escapeHtml(tx('console.outputs.discoveredOnly')))+'</option>';
+  }).join('') || '<option value="" disabled>' + escapeHtml(tx('console.outputs.noVerifiedProto')) + '</option>';
+}
+function receiverInfoHtml(dev){
+  if (!dev) return '';
+  const chips = verifiedProtocols(dev).map(pr =>
+    '<span class="proto-chip'+(pr.sendable?'':' off')+'" title="'+escapeHtml((pr.evidence || '')+(pr.reason ? ' — '+pr.reason : ''))+'">'
+    +escapeHtml(pr.label)+' '+escapeHtml(tx('console.outputs.verified'))+(pr.sendable?'':escapeHtml(tx('console.outputs.sendNotSupported')))+'</span>').join(' ');
+  const seen = dev.lastSeen ? fmtDateTime(dev.lastSeen) : tx('console.outputs.neverSeen');
+  const receiving = dev.receivingState === 'ready' ? escapeHtml(tx('console.outputs.ready'))
+    : dev.receivingState === 'offline' ? escapeHtml(tx('console.outputs.offline'))
+    : dev.receivingState === 'disabled' ? escapeHtml(tx('console.outputs.mqttOff')) : escapeHtml(dev.receivingState || '');
+  return '<div class="proto-chips">'+chips+'</div>'
+    +'<div class="sub receiver-info">'+escapeHtml(tx(dev.online ? 'console.outputs.online' : 'console.outputs.notSeen'))
+    +' · '+receiving
+    +(dev.type ? ' · '+escapeHtml(dev.type) : '')
+    +(dev.ip ? ' · '+escapeHtml(dev.ip) : '')+(dev.model ? ' · '+escapeHtml(dev.model) : '')
+    +' · '+escapeHtml(tx('console.outputs.seen', { time: seen }))+'</div>';
+}
+function selectedDevice(key){
+  const sel = $('audDevice_'+key); if (!sel) return null;
+  return (window.audioDestDevices[key] || []).find(d => d.id === sel.value) || null;
+}
+function collectDestination(key){
+  const dev = selectedDevice(key); const protoSel = $('audProto_'+key);
+  // Choix enregistré non vérifié/absent: conservé tel quel tant que
+  // l'utilisateur ne choisit pas explicitement un autre récepteur vérifié.
+  if (!window.audioDestDirty[key] && window.audioSavedDest[key] &&
+      !savedIsVerified(window.audioSavedDest[key], window.audioDestDevices[key] || []))
+    return window.audioSavedDest[key];
+  if (!dev || !protoSel || !protoSel.value) return null;
+  const pr = verifiedProtocols(dev).find(x => x.id === protoSel.value);
+  if (!pr || !pr.sendable) return null;
+  return {deviceId:dev.id, protocol:pr.id, address:pr.address, name:dev.name};
+}
+function onReceiverDeviceChange(key){
+  window.audioDestDirty[key] = true;
+  const dev = selectedDevice(key);
+  $('audProto_'+key).innerHTML = protocolOptionsHtml(dev, null);
+  $('audDestInfo_'+key).innerHTML = receiverInfoHtml(dev);
+}
+function renderDestinationPicker(key, saved){
+  const sel = $('audDevice_'+key); if (!sel) return;
+  const current = saved || collectDestination(key);
+  if (saved) { window.audioSavedDest[key] = saved; window.audioDestDirty[key] = false; }
+  const devices = devicesForDestination(current || {});
+  window.audioDestDevices[key] = devices;
+  const matched = devices.find(dev => current && (dev.id === current.deviceId ||
+    verifiedProtocols(dev).some(pr => pr.id === current.protocol && pr.address === current.address)));
+  sel.innerHTML = devices.map(dev =>
+    '<option value="'+escapeHtml(dev.id)+'"'+(matched && dev.id === matched.id ? ' selected' : '')+'>'
+    +escapeHtml(deviceLabel(dev))+'</option>').join('')
+    || '<option value="" disabled>' + escapeHtml(tx('console.outputs.noVerifiedReceiver')) + '</option>';
+  const dev = matched || devices[0] || null;
+  if (dev) sel.value = dev.id;
+  $('audProto_'+key).innerHTML = protocolOptionsHtml(dev, matched ? current : null);
+  $('audDestInfo_'+key).innerHTML = receiverInfoHtml(dev) +
+    (!matched && current && current.protocol
+      ? '<div class="sub">'+escapeHtml(tx('console.outputs.savedUnverified', { name: current.name || current.protocol }))+'</div>'
+      : '');
+}
+function paintDiscoveryStatus(){
+  const r = window.audioReceivers;
+  const el = $('audioDiscoverStatus'); if (!el) return;
+  if (!r.scannedAt) { el.textContent = tx('console.outputs.noScan'); }
+  else {
+    const online = (r.devices || []).filter(d => d.online).length;
+    const scope = /^mDNS\/DNS-SD \+ SSDP/.test(r.scope || '') ? tx('console.outputs.scopeDefault') : (r.scope || '');
+    el.textContent = tx('console.outputs.lastScan', { time: fmtDateTime(r.scannedAt), count: online, scope });
+  }
+  const hidden = Number(r.hiddenCount || 0);
+  const staleCount = Number(r.staleCount != null ? r.staleCount : (r.stale || []).length);
+  $('audioStaleList').textContent =
+    (hidden ? tx('console.outputs.hidden', { count: hidden }) : '') +
+    (staleCount ? tx('console.outputs.staleCount', { count: staleCount }) : '');
+}
+async function loadReceivers(forceDiscover){
+  try {
+    let r = await fetch('/api/audio/receivers');
+    let d = await r.json().catch(()=>({}));
+    if (forceDiscover || !d.scannedAt) {
+      r = await fetch('/api/audio/discover', {method:'POST'});
+      d = await r.json().catch(()=>({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    }
+    window.audioReceivers = d;
+  } catch(e) {
+    const el = $('audioDiscoverStatus');
+    if (el) el.textContent = tx('console.outputs.discoverFailed', { message: e.message });
+  }
+  paintDiscoveryStatus();
+}
+// <span data-i18n> for a label inside generated markup (switching the language
+// relabels it in place, without rebuilding a form that may hold unsaved edits).
+function L(key) { return '<span data-i18n="' + key + '">' + escapeHtml(tx(key)) + '</span>'; }
+function audioOutputCell(key, a, files){
+  const opts=['<option value="" data-i18n="console.outputs.audioNoFile">' + escapeHtml(tx('console.outputs.audioNoFile')) + '</option>'].concat(files.map(f=>'<option '+(f===a.file?'selected':'')+' value="'+escapeHtml(f)+'">'+escapeHtml(f)+'</option>')).join('');
+  const vol = Number.isFinite(Number(a.volume)) ? Number(a.volume) : 70;
+  const saved = savedDestination(a);
+  window.audioSavedDest[key] = saved; window.audioDestDirty[key] = false;
+  const devices = devicesForDestination(saved);
+  window.audioDestDevices[key] = devices;
+  const matched = devices.find(dev => dev.id === saved.deviceId ||
+    verifiedProtocols(dev).some(pr => pr.id === saved.protocol && pr.address === saved.address));
+  const dev = matched || devices[0] || null;
+  return '<div class="audio-output" style="display:grid;gap:8px;min-width:230px">'
+    +'<label><input type="checkbox" id="audEnabled_'+key+'" '+(a.enabled?'checked':'')+'> '+L('console.outputs.audioEnabled')+'</label>'
+    +'<label>'+L('console.outputs.audioFile')+'<select id="audFile_'+key+'">'+opts+'</select></label>'
+    +'<label>'+L('console.outputs.audioVolume')+' <span id="audVolV_'+key+'">'+vol+'%</span><input type="range" min="0" max="100" value="'+vol+'" id="audVol_'+key+'" oninput="document.getElementById(\'audVolV_'+key+'\').textContent=this.value+\'%\'"></label>'
+    +'<label>'+L('console.outputs.audioDest')+'<select id="audDevice_'+key+'" onchange="onReceiverDeviceChange(\''+key+'\')">'
+    + devices.map(dv => '<option value="'+escapeHtml(dv.id)+'"'+(dev && dv.id === dev.id ? ' selected' : '')+'>'+escapeHtml(deviceLabel(dv))+'</option>').join('')
+    +'</select></label>'
+    +'<label>'+L('console.outputs.audioProto')+'<select id="audProto_'+key+'">'+protocolOptionsHtml(dev, matched ? saved : null)+'</select></label>'
+    +'<div id="audDestInfo_'+key+'">'+receiverInfoHtml(dev)+'</div>'
+    +'<button type="button" onclick="testAudioOutput(\''+key+'\')">'+L('console.outputs.audioTest')+'</button></div>';
+}
+async function testAudioOutput(key){
+  const status=$('outputsStatus');
+  const destination = collectDestination(key);
+  if (!destination) { status.textContent=tx('console.outputs.testNeedsDest'); return; }
+  status.textContent=tx('console.outputs.testing', { prayer: prayerKeyName(key), name: destination.name, protocol: destination.protocol });
+  try{
+    const r=await fetch('/api/audio/test-play',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prayer:key,file:$('audFile_'+key).value,volume:Number($('audVol_'+key).value),destination})});
+    const d=await r.json().catch(()=>({}));
+    status.textContent = !r.ok ? tx('console.common.error', { message: apiErr(d, r.status) })
+      : d.dry_run ? tx('console.outputs.testDry')
+      : tx('console.outputs.testSent', { protocol: destination.protocol }) + (d.volumeApplied === false ? tx('console.outputs.testVolumeWarning') : '');
+  }catch(e){ status.textContent=tx('console.common.error', { message: e.message }); }
+}
+async function loadOutputSettings(){
+  try {
+    const r = await fetch('/api/outputs');
+    if (!r.ok) return;
+    const cfg = await r.json();
+    const k = cfg.knx || {};
+    $('knxMode').value = k.mode || 'tunnel';
+    $('knxHost').value = k.host || '';
+    $('knxPort').value = k.port || 3671;
+    $('knxMulticast').value = k.multicast || '224.0.23.12';
+    $('knxPhys').value = k.physAddr || '';
+    updateKnxFields();
+
+    const outputs = cfg.prayerOutputs || {};
+    const audioFiles = cfg.audioFiles || [];
+    await loadReceivers(false);
+    const dptResponse = await fetch('/api/dpt-catalog');
+    if (!dptResponse.ok) throw new Error(apiErr(await dptResponse.json().catch(() => ({})), dptResponse.status, 'console.outputs.dptMissing'));
+    window.codaDptCatalog = await dptResponse.json();
+
+    $('outputsBody').innerHTML = outputKeys.map(([key]) => {
+      const v = outputs[key] || {};
+      let list = Array.isArray(v.knxOutputs) ? v.knxOutputs : [];
+      // Migration transparente de l'ancien format mono-sortie.
+      if (!list.length && (v.groupAddress || v.dpt)) list = [{id:`${key}-legacy`,name:tx('console.outputs.legacyOutput'),enabled:true,groupAddress:v.groupAddress || '',dpt:v.dpt || '',knxValue:v.knxValue || ''}];
+      window.prayerKnxDrafts[key] = list.map((x,i) => ({id:x.id || `${key}-${i+1}`,name:x.name || tx('console.outputs.outputN', { n: i+1 }),enabled:true,groupAddress:x.groupAddress || '',dpt:x.dpt || '',knxValue:x.knxValue ?? ''}));
+      return `<tr>
+        <td>${L('prayers.' + key)}</td>
+        <td><input id="outTopic_${key}" value="${escapeHtml(v.topic || key)}" required></td>
+        <td><input id="outMessage_${key}" value="${escapeHtml(v.message ?? 'ON')}" required></td>
+        <td><div id="knxOutputs_${key}"></div><button type="button" class="coda-add-output" onclick="addKnxOutput('${key}')"><span aria-hidden="true">＋</span> ${L('console.outputs.addKnx')}</button></td>
+        <td>${audioOutputCell(key, v.audio || {}, audioFiles)}</td>
+      </tr>`;
+    }).join('');
+    for (const [key] of outputKeys) renderKnxOutputs(key);
+  } catch(e) {
+    $('outputsStatus').textContent = tx('console.common.loadFailed', { message: e.message });
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function knxOutputValueEditor(key, index, item) {
+  const dpt = item.dpt || '';
+  const base = Number(dpt.split('.')[0]);
+  const value = String(item.knxValue ?? '');
+  if (!dpt) return '<span class="sub" data-i18n="console.outputs.chooseDpt">' + escapeHtml(tx('console.outputs.chooseDpt')) + '</span>';
+  if (base === 1) return `<select id="knxValue_${key}_${index}">
+    <option value="ON" ${value.toUpperCase()==='ON'?'selected':''}>ON</option>
+    <option value="OFF" ${value.toUpperCase()==='OFF'?'selected':''}>OFF</option>
+    <option value="TOGGLE" ${value.toUpperCase()==='TOGGLE'?'selected':''}>TOGGLE</option>
+  </select>`;
+  if (dpt === '232.600') {
+    const color = /^#?[0-9a-f]{6}$/i.test(value) ? (value.startsWith('#') ? value : '#'+value) : '#ffffff';
+    return `<input id="knxValue_${key}_${index}" type="color" value="${color}" title="${escapeHtml(tx('console.outputs.rgb'))}" data-i18n-title="console.outputs.rgb">`;
+  }
+  if ([4,16,24,28].includes(base)) return `<input id="knxValue_${key}_${index}" type="text" value="${escapeHtml(value)}" placeholder="${escapeHtml(tx('console.outputs.textValue'))}" data-i18n-placeholder="console.outputs.textValue">`;
+  if (value.startsWith('{') || value.startsWith('[') || [2,3,10,11,15,17,18,19,20,21,22,23,25,26,27,213,222,235,237,242,249,251,275,999,60001,60002].includes(base))
+    return `<textarea id="knxValue_${key}_${index}" rows="2" placeholder="${escapeHtml(tx('console.outputs.jsonValue'))}" data-i18n-placeholder="console.outputs.jsonValue">${escapeHtml(value)}</textarea>`;
+  const isPercent = dpt === '5.001';
+  const ph = isPercent ? 'console.outputs.percent' : 'console.outputs.numeric';
+  return `<input id="knxValue_${key}_${index}" type="number" step="any" ${isPercent?'min="0" max="100"':''} value="${escapeHtml(value)}" placeholder="${escapeHtml(tx(ph))}" data-i18n-placeholder="${ph}">`;
+}
+
+function renderKnxOutputs(key) {
+  const host = $('knxOutputs_'+key);
+  if (!host) return;
+  const list = window.prayerKnxDrafts[key] || [];
+  const catalog = window.codaDptCatalog || [];
+  host.innerHTML = list.map((item,index) => {
+    const options = catalog.map(d => `<option value="${d.id}" ${d.id===item.dpt?'selected':''}>${d.id} — ${escapeHtml(d.name)}${d.unit?' ('+escapeHtml(d.unit)+')':''}</option>`).join('');
+    return `<div style="border:1px solid #64748b55;border-radius:9px;padding:10px;margin:8px 0;min-width:260px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <input id="knxName_${key}_${index}" value="${escapeHtml(item.name)}" placeholder="${escapeHtml(tx('console.outputs.knxFunction'))}" data-i18n-placeholder="console.outputs.knxFunction" style="flex:1;min-width:170px" onchange="updateKnxDraft('${key}',${index},'name',this.value)">
+        <button type="button" onclick="removeKnxOutput('${key}',${index})" style="width:auto;padding:5px 9px;background:#8b3030;color:white">${L('console.common.remove')}</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">
+        <label>${L('console.outputs.groupAddress')}<input id="knxGa_${key}_${index}" value="${escapeHtml(item.groupAddress)}" placeholder="1/2/3" onchange="updateKnxDraft('${key}',${index},'groupAddress',this.value)"></label>
+        <label>DPT<select id="knxDpt_${key}_${index}" onchange="changeKnxDpt('${key}',${index},this.value)"><option value="" data-i18n="console.outputs.chooseDptOption">${escapeHtml(tx('console.outputs.chooseDptOption'))}</option>${options}</select></label>
+        <label>${L('console.outputs.value')}<div id="knxEditor_${key}_${index}">${knxOutputValueEditor(key,index,item)}</div></label>
+      </div>
+      <small class="sub" data-i18n="console.outputs.toggleHelp">${escapeHtml(tx('console.outputs.toggleHelp'))}</small>
+    </div>`;
+  }).join('') || '<div class="sub" data-i18n="console.outputs.noKnx">' + escapeHtml(tx('console.outputs.noKnx')) + '</div>';
+}
+
+function updateKnxDraft(key,index,field,value) {
+  const item = window.prayerKnxDrafts[key]?.[index];
+  if (item) item[field] = value;
+}
+function changeKnxDpt(key,index,dpt) {
+  const item = window.prayerKnxDrafts[key][index];
+  item.dpt = dpt;
+  item.knxValue = Number(dpt.split('.')[0]) === 1 ? 'ON' : (dpt === '232.600' ? '#ffffff' : '');
+  renderKnxOutputs(key);
+}
+function addKnxOutput(key) {
+  const list = window.prayerKnxDrafts[key] || (window.prayerKnxDrafts[key] = []);
+  list.push({id:`${key}-${Date.now()}-${list.length}`,name:tx('console.outputs.outputN', { n: list.length+1 }),enabled:true,groupAddress:'',dpt:'',knxValue:''});
+  renderKnxOutputs(key);
+}
+function removeKnxOutput(key,index) {
+  window.prayerKnxDrafts[key].splice(index,1);
+  renderKnxOutputs(key);
+}
+function collectKnxValue(key,index,item) {
+  const el = $('knxValue_'+key+'_'+index);
+  if (el) item.knxValue = el.value;
+  const ga = $('knxGa_'+key+'_'+index);
+  const name = $('knxName_'+key+'_'+index);
+  item.enabled = true;
+  if (ga) item.groupAddress = ga.value;
+  if (name) item.name = name.value;
+  const dpt = $('knxDpt_'+key+'_'+index);
+  if (dpt) item.dpt = dpt.value;
+  return item;
+}
+
+function mpdFormValues(){
+  return {enabled:$('mpdEnabled').checked,host:$('mpdHost').value.trim(),
+    port:Number($('mpdPort').value),password:$('mpdPass').value,
+    audioBaseUrl:$('mpdAudioBaseUrl').value.trim(),
+    volumeMode:$('mpdVolumeMode').value,fixedVolume:Number($('mpdFixedVolume').value),
+    restorePrevious:$('mpdRestore').checked};
+}
+// MPD status line from the structured answer (the server's text is French).
+function mpdLine(d, fallbackEndpoint){
+  const endpoint = d.host ? d.host + ':' + d.port : (fallbackEndpoint || '');
+  if (!d.connected) return tx('console.mpd.notConnected', { endpoint, error: mpdErr(d.error) });
+  return tx('console.mpd.connected', { endpoint })
+    + (d.version ? tx('console.mpd.version', { version: d.version }) : '')
+    + (d.state ? tx('console.mpd.state', { state: d.state }) : '')
+    + (d.volume !== undefined && d.volume !== null && Number(d.volume) >= 0 ? tx('console.mpd.volume', { volume: d.volume }) : '')
+    + (Array.isArray(d.outputs) && d.outputs.length ? tx('console.mpd.outputs', { outputs: d.outputs.map(o => (o.name || o.id) + (o.enabled ? '' : ' (off)')).join(', ') }) : '');
+}
+async function refreshMpdStatus(){
+  try{
+    const r=await fetch('/api/mpd/status',{cache:'no-store'});
+    const d=await r.json().catch(()=>({}));
+    if (!r.ok) { paintConnectionStatus('mpdConnectionStatus', 'error', '', apiErr(d, r.status), ''); return; }
+    paintConnectionStatus('mpdConnectionStatus', d.connected?'connected':'error', '', '', mpdLine(d));
+  }catch(e){ paintConnectionStatus('mpdConnectionStatus','error','',e.message,''); }
+}
+$('mpdForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const status=$('mpdStatus'); status.textContent=tx('console.common.saving');
+  try{
+    const r=await fetch('/api/mpd/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(mpdFormValues())});
+    const d=await r.json().catch(()=>({}));
+    const m=d.mpd||{};
+    status.textContent=r.ok
+      ? tx('console.mpd.saved', { endpoint: (m.host||'') + ':' + (m.port||''), state: tx(m.enabled ? 'common.enabled' : 'common.disabled') })
+      : tx('console.common.error', { message: apiErr(d, r.status) });
+    if(r.ok){ $('mpdPass').value=''; consolePw.mpd = m.hasPassword === true || consolePw.mpd; renderPasswordPlaceholders(); refreshMpdStatus(); }
+  }catch(err){ status.textContent=tx('console.common.error', { message: err.message }); }
+});
+$('mpdTestBtn').addEventListener('click', async () => {
+  const status=$('mpdStatus'); status.textContent=tx('console.mpd.testing');
+  paintConnectionStatus('mpdConnectionStatus','connecting','','','');
+  try{
+    const form=mpdFormValues();
+    const r=await fetch('/api/mpd/test',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(form)});
+    const d=await r.json().catch(()=>({}));
+    if (!r.ok) {
+      status.textContent=tx('console.common.error', { message: apiErr(d, r.status) });
+      paintConnectionStatus('mpdConnectionStatus','error','',apiErr(d, r.status),'');
+      return;
+    }
+    status.textContent=mpdLine(d, form.host + ':' + form.port);
+    paintConnectionStatus('mpdConnectionStatus', d.connected?'connected':'error','','', mpdLine(d, form.host + ':' + form.port));
+  }catch(err){ status.textContent=tx('console.common.error', { message: err.message });
+    paintConnectionStatus('mpdConnectionStatus','error','',err.message,''); }
+});
+$('mpdConfCopy').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText($('mpdConfHelp').textContent);
+    $('mpdStatus').textContent=tx('console.mpd.copied');
+  }catch(_){ $('mpdStatus').textContent=tx('console.mpd.copyFailed'); }
+});
+$('mqttForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const status = $('mqttStatus');
+  status.textContent = tx('console.common.saving');
+  try {
+    const r = await fetch('/api/mqtt/settings', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        host:$('mqttHost').value, port:$('mqttPort').value,
+        user:$('mqttUser').value, pass:$('mqttPass').value,
+        base:$('mqttBase').value
+      })
+    });
+    const result = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(apiErr(result, r.status));
+    if ($('mqttPass').value) consolePw.mqtt = true;
+    $('mqttPass').value = '';
+    renderPasswordPlaceholders();
+    status.textContent = '✓ ' + tx(result.mqtt === 'disabled' ? 'console.mqtt.savedDisabled' : 'console.mqtt.saved');
+  } catch(err) { status.textContent = '✗ ' + err.message; }
+});
+
+$('knxForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const status = $('knxStatus');
+  status.textContent = tx('console.common.saving');
+  try {
+    const r = await fetch('/api/knx/settings', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        mode:$('knxMode').value,
+        host:$('knxHost').value, port:$('knxPort').value,
+        multicast:$('knxMulticast').value, physAddr:$('knxPhys').value
+      })
+    });
+    const result = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(apiErr(result, r.status));
+    status.textContent = '✓ ' + tx('console.knx.saved');
+  } catch(err) { status.textContent = '✗ ' + err.message; }
+});
+
+$('outputsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const status = $('outputsStatus');
+  status.textContent = tx('console.common.saving');
+  const outputs = {};
+  for (const [key] of outputKeys) {
+    if (!collectDestination(key)) {
+      status.textContent = tx('console.outputs.destRequired', { prayer: prayerKeyName(key) });
+      return;
+    }
+    const list = window.prayerKnxDrafts[key] || [];
+    outputs[key] = {
+      topic:$('outTopic_'+key).value,
+      message:$('outMessage_'+key).value,
+      knxOutputs:list.map((item,index) => collectKnxValue(key,index,{...item})),
+      audio:{enabled:$('audEnabled_'+key).checked, file:$('audFile_'+key).value,
+        volume:Number($('audVol_'+key).value), destination:collectDestination(key)}
+    };
+  }
+  try {
+    const r = await fetch('/api/prayer-outputs', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(outputs)
+    });
+    const result = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(apiErr(result, r.status));
+    status.textContent = tx('console.outputs.saved');
+  } catch(err) { status.textContent = '✗ ' + err.message; }
+});
+
+$('audioUploadBtn').addEventListener('click', async () => {
+  const f=$('audioUploadFile').files[0], status=$('outputsStatus');
+  if(!f){ status.textContent=tx('console.outputs.chooseFile'); return; }
+  status.textContent=tx('console.outputs.uploading');
+  try{
+    const r=await fetch('/api/audio/'+encodeURIComponent(f.name),{method:'PUT',headers:{'Content-Type':f.type||'application/octet-stream'},body:f});
+    const d=await r.json().catch(()=>({}));
+    status.textContent=r.ok?tx('console.outputs.uploaded', { file: d.file || f.name }):tx('console.common.error', { message: apiErr(d, r.status) });
+    if(r.ok) loadOutputSettings();
+  }catch(e){ status.textContent=tx('console.common.error', { message: e.message }); }
+});
+$('audioStopBtn').addEventListener('click', async () => {
+  const status=$('outputsStatus');
+  try{
+    const r=await fetch('/api/audio/stop',{method:'POST'});
+    const d=await r.json().catch(()=>({}));
+    // Says what was really sent (nothing when MQTT is off and no MPD/DLNA player is set).
+    status.textContent = !r.ok ? tx('console.common.error', { message: apiErr(d, r.status) })
+      : d.dry_run ? tx('console.outputs.stopDry')
+      : (Array.isArray(d.sent) && d.sent.length) ? tx('console.outputs.stopSent', { targets: d.sent.join(' + ') })
+      : tx(d.mqtt === 'disabled' ? 'console.outputs.stopNoneDisabled' : 'console.outputs.stopNoneOffline');
+  }catch(e){ status.textContent=tx('console.common.error', { message: e.message }); }
+});
+$('audioDiscoverBtn').addEventListener('click', async () => {
+  const btn = $('audioDiscoverBtn'), status = $('audioDiscoverStatus');
+  btn.disabled = true; status.textContent = tx('console.outputs.scanning');
+  try {
+    await loadReceivers(true);
+    for (const [key] of outputKeys) renderDestinationPicker(key);
+  } finally { btn.disabled = false; }
+});
+setInterval(async () => {
+  if (!$('audDevice_fajr')) return;
+  await loadReceivers(false);
+  for (const [key] of outputKeys) renderDestinationPicker(key);
+}, 60000);
+$('settingsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const status = $('settingsStatus');
+  status.textContent = tx('console.common.saving');
+  try {
+    const response = await fetch('/api/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        city: $('setCity').value,
+          source: $('sourceMode').value,
+        calculationMethod: $('calculationMethod').value,
+        lat: $('setLat').value,
+        lon: $('setLon').value,
+        mawaqit: $('setMawaqit').value,
+        timezoneMode: $('sourceMode').value
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(apiErr(result, response.status));
+    $('mqttPass').value = '';
+    status.textContent = result.source === 'geo'
+        ? tx('console.location.savedGeo')
+        : tx('console.location.savedMawaqit', { mosque: result.mosque || tx('console.location.selectedSource') });
+    await load();
+  } catch (error) {
+    status.textContent = tx('console.common.error', { message: error.message });
+  }
+});
+
+async function clearHistory(category) {
+  const names = {
+    'mqtt-connection':'console.monitor.confirmMqttConn',
+    'mqtt-messages':'console.monitor.confirmMqttMsg',
+    'knx-connection':'console.monitor.confirmKnxConn',
+    'knx-telegrams':'console.monitor.confirmKnxTel'
+  };
+  if (!names[category]) return;
+  if (!confirm(tx(names[category]))) return;
+
+  try {
+    const response = await fetch(`/api/history/${category}`, {method:'DELETE'});
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(apiErr(result, response.status, 'console.monitor.clearError'));
+    const ids = {
+      'mqtt-connection':'mqttConnectionLog',
+      'mqtt-messages':'mqttMessageLog',
+      'knx-connection':'knxConnectionLog',
+      'knx-telegrams':'knxTelegramLog'
+    };
+    const element = $(ids[category]);
+    if(element) element.innerHTML = '<div class="sub">' + escapeHtml(tx('console.monitor.cleared')) + '</div>';
+  } catch (error) {
+    alert(tx('console.common.error', { message: error.message }));
+  }
+}
+
+
+// CODA_TRIGGER_UI — Stage simulation
+window.codaTriggers = [];
+
+function triggerEsc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+window.triggerKnxDrafts = [];
+
+async function triggerEnsureDptCatalog() {
+  if (Array.isArray(window.codaDptCatalog) && window.codaDptCatalog.length) return;
+  const r = await fetch('/api/dpt-catalog');
+  if (!r.ok) throw new Error(apiErr(await r.json().catch(() => ({})), r.status, 'console.outputs.dptMissing'));
+  window.codaDptCatalog = await r.json();
+}
+
+function triggerRenderKnxOutputs() {
+  const host = $('triggerKnxOutputs');
+  if (!host) return;
+  const list = window.triggerKnxDrafts || [];
+  const catalog = window.codaDptCatalog || [];
+
+  if (!list.length) {
+    host.innerHTML = '<div class="sub">' + escapeHtml(tx('console.triggers.noKnx')) + '</div>';
+    return;
+  }
+
+  host.innerHTML = list.map((item, index) => {
+    const options = catalog.map(d =>
+      `<option value="${escapeHtml(d.id)}" ${d.id === item.dpt ? 'selected' : ''}>${escapeHtml(d.id)} — ${escapeHtml(d.name)}${d.unit ? ' (' + escapeHtml(d.unit) + ')' : ''}</option>`
+    ).join('');
+
+    const editorItem = {...item, knxValue: item.value ?? item.knxValue ?? ''};
+
+    return `<div class="monitor-panel" style="margin:10px 0;padding:12px">
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <strong>${escapeHtml(tx('console.triggers.knxOutputN', { n: index + 1 }))}</strong>
+        
+        <button type="button" class="history-delete" onclick="triggerRemoveKnxOutput(${index})">${escapeHtml(tx('console.common.remove'))}</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
+        <label style="grid-column:1/-1">${escapeHtml(tx('console.triggers.nameFunction'))}
+          <input style="width:100%;box-sizing:border-box" id="triggerKnxName_${index}" value="${escapeHtml(item.name || '')}" placeholder="${escapeHtml(tx('console.triggers.lightingPlaceholder'))}">
+        </label>
+        <label>${escapeHtml(tx('console.outputs.groupAddress'))}
+          <input style="width:100%;box-sizing:border-box" id="triggerKnxGa_${index}" value="${escapeHtml(item.groupAddress || '')}" placeholder="1/2/3">
+        </label>
+        <label>DPT
+          <select style="width:100%;box-sizing:border-box" id="triggerKnxDpt_${index}" onchange="triggerChangeKnxDpt(${index},this.value)">
+            <option value="">${escapeHtml(tx('console.outputs.chooseDptOption'))}</option>${options}
+          </select>
+        </label>
+        <label style="grid-column:1/-1">${escapeHtml(tx('console.outputs.value'))}
+          <div id="triggerKnxEditor_${index}" style="width:100%;box-sizing:border-box">${knxOutputValueEditor('trigger', index, editorItem)}</div>
+        </label>
+      </div>
+      <small class="sub">${escapeHtml(tx('console.triggers.dptHelp'))}</small>
+    </div>`;
+  }).join('');
+}
+
+function triggerAddKnxOutput() {
+  const list = window.triggerKnxDrafts || (window.triggerKnxDrafts = []);
+  if (list.length >= 32) return alert(tx('console.triggers.max'));
+  list.push({
+    id: 'trigger-' + Date.now() + '-' + list.length,
+    name: tx('console.outputs.outputN', { n: list.length + 1 }),
+    enabled: true,
+    groupAddress: '',
+    dpt: '',
+    value: ''
+  });
+  triggerRenderKnxOutputs();
+}
+
+function triggerRemoveKnxOutput(index) {
+  window.triggerKnxDrafts.splice(index, 1);
+  triggerRenderKnxOutputs();
+}
+
+function triggerChangeKnxDpt(index, dpt) {
+  // Preserve all current values before rerendering the output editors.
+  window.triggerKnxDrafts = triggerCollectKnxOutputs();
+  const item = window.triggerKnxDrafts[index];
+  if (!item) return;
+  item.dpt = dpt;
+  item.value = Number(dpt.split('.')[0]) === 1 ? 'ON' : (dpt === '232.600' ? '#ffffff' : '');
+  triggerRenderKnxOutputs();
+}
+
+function triggerCollectKnxOutputs() {
+  return (window.triggerKnxDrafts || []).map((item, index) => {
+    const valueEl = $('knxValue_trigger_' + index);
+    return {
+      id: item.id,
+      name: $('triggerKnxName_' + index)?.value.trim() || tx('console.outputs.outputN', { n: index + 1 }),
+      enabled: true,
+      groupAddress: $('triggerKnxGa_' + index)?.value.trim() || '',
+      dpt: $('triggerKnxDpt_' + index)?.value || '',
+      value: valueEl ? valueEl.value : (item.value ?? '')
+    };
+  });
+}
+
+function triggerResetForm() {
+  $('triggerForm').reset();
+  $('triggerId').value = '';
+  window.triggerKnxDrafts = [];
+  triggerRenderKnxOutputs();
+  document.querySelectorAll('.triggerDay').forEach(x => x.checked = true);
+  $('triggerFormStatus').textContent = '';
+}
+
+function triggerCollectForm() {
+  const outputs = triggerCollectKnxOutputs();
+  const times = [...new Set($('triggerTimes').value.split(',').map(x => x.trim()).filter(Boolean))];
+  const days = [...document.querySelectorAll('.triggerDay:checked')].map(x => Number(x.value));
+
+  return {
+    id: $('triggerId').value || undefined,
+    name: $('triggerName').value.trim(),
+    enabled: true,
+    times,
+    days,
+    mqtt: {
+      topic: $('triggerMqttTopic').value.trim(),
+      message: $('triggerMqttMessage').value
+    },
+    knx: {
+      outputs
+    }
+  };
+}
+
+async function triggerLoad() {
+  await triggerEnsureDptCatalog();
+  const r = await fetch('/api/triggers');
+  const d = await r.json();
+  if (!r.ok) throw new Error(apiErr(d, r.status));
+  window.codaTriggers = d.triggers || [];
+  window.codaTriggerMeta = { mode: d.mode, zone: d.timezone };
+  renderTriggerMode();
+  triggerRenderList();
+}
+function renderTriggerMode() {
+  const m = window.codaTriggerMeta;
+  const mode = m && (m.mode === 'dry_run' ? tx('console.triggers.modeDry') : m.mode === 'live' ? tx('console.triggers.modeLive') : m.mode);
+  $('triggerMode').textContent = m ? tx('console.triggers.mode', { mode, zone: m.zone }) : '';
+}
+
+function triggerRenderList() {
+  const el = $('triggerList');
+  if (!window.codaTriggers.length) {
+    el.textContent = tx('console.triggers.none');
+    return;
+  }
+  el.innerHTML = '';
+  window.codaTriggers.forEach(trg => {
+    const row = document.createElement('div');
+    row.className = 'monitor-panel';
+    const title = document.createElement('strong');
+    title.textContent = tx('console.triggers.enabled', { name: trg.name });
+    const info = document.createElement('p');
+    const orderedDays = trg.days.slice().sort((a,b) => (a === 0 ? 7 : a) - (b === 0 ? 7 : b));
+    info.textContent = tx('console.triggers.info', { times: listJoin(trg.times), days: listJoin(orderedDays.map(weekdayName)) });
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'submit'; edit.textContent = tx('console.triggers.edit');
+    edit.onclick = () => triggerEdit(trg.id);
+    const run = document.createElement('button');
+    run.type = 'button'; run.className = 'submit'; run.textContent = tx('console.triggers.run');
+    run.onclick = () => triggerRun(trg.id);
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'history-delete'; del.textContent = tx('console.common.remove');
+    del.onclick = () => triggerDelete(trg.id);
+    row.append(title, info, edit, run, del);
+    el.appendChild(row);
+  });
+}
+
+function triggerEdit(id) {
+  const trg = window.codaTriggers.find(x => x.id === id);
+  if (!trg) return;
+  $('triggerId').value = trg.id;
+  $('triggerName').value = trg.name;
+  $('triggerTimes').value = trg.times.join(', ');
+  document.querySelectorAll('.triggerDay').forEach(x => x.checked = trg.days.includes(Number(x.value)));
+  $('triggerMqttTopic').value = trg.mqtt?.topic || '';
+  $('triggerMqttMessage').value = trg.mqtt?.message || '';
+  window.triggerKnxDrafts = (trg.knx?.outputs || []).map((o, i) => ({
+    id: o.id || ('trigger-' + i),
+    name: o.name || tx('console.outputs.outputN', { n: i + 1 }),
+    enabled: o.enabled !== false,
+    groupAddress: o.groupAddress || '',
+    dpt: o.dpt || '',
+    value: o.value ?? o.knxValue ?? ''
+  }));
+  triggerRenderKnxOutputs();
+  $('triggerFormStatus').textContent = tx('console.triggers.editing', { name: trg.name });
+  $('coda-trigger-ui').scrollIntoView({behavior:'smooth'});
+}
+
+$('triggerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const item = triggerCollectForm();
+    const list = [...window.codaTriggers];
+    const idx = list.findIndex(x => x.id === item.id);
+    if (idx >= 0) list[idx] = item;
+    else list.push(item);
+    const r = await fetch('/api/triggers', {
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({triggers:list})
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(apiErr(d, r.status, 'console.triggers.saveError'));
+    triggerResetForm();
+    $('triggerFormStatus').textContent = tx('console.triggers.saved');
+    await triggerLoad();
+  } catch (err) {
+    $('triggerFormStatus').textContent = tx('console.common.error', { message: err.message });
+  }
+});
+
+async function triggerRun(id) {
+  const dry = window.codaTriggerMeta && window.codaTriggerMeta.mode === 'dry_run';
+  if (!confirm(tx(dry ? 'console.triggers.runConfirmDry' : 'console.triggers.runConfirm'))) return;
+  try {
+    const r = await fetch('/api/triggers/' + encodeURIComponent(id) + '/run', {method:'POST'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(apiErr(d, r.status, 'console.triggers.runError'));
+    await triggerLoadHistory();
+  } catch (e) { alert(tx('console.common.error', { message: e.message })); }
+}
+
+async function triggerDelete(id) {
+  if (!confirm(tx('console.triggers.deleteConfirm'))) return;
+  try {
+    const r = await fetch('/api/triggers/' + encodeURIComponent(id), {method:'DELETE'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(apiErr(d, r.status, 'console.triggers.deleteError'));
+    await triggerLoad();
+  } catch (e) { alert(tx('console.common.error', { message: e.message })); }
+}
+
+function triggerRenderHistory(items) {
+  const el = $('triggerHistory');
+  window.codaTriggerHistoryItems = items || [];
+  el.innerHTML = '';
+  if (!items || !items.length) {
+    el.textContent = tx('console.triggers.noEvents');
+    return;
+  }
+  items.forEach(x => {
+    const row = document.createElement('div');
+    row.className = 'monitor-panel';
+    const when = fmtDateTime(x.at || x.fired_at || Date.now());
+    const details = [
+      when,
+      x.triggerName || x.triggerId || tx('console.triggers.fallbackName'),
+      x.source === 'Manuel' ? tx('console.triggers.manual') : x.source === 'Automatique' ? tx('console.triggers.automatic') : (x.source || ''),
+      'MQTT : ' + (x.mqtt || '—'),
+      'KNX : ' + (x.knx || '—'),
+      x.message || ''
+    ].filter(Boolean);
+    row.textContent = details.join(' | ');
+    el.appendChild(row);
+  });
+}
+
+async function triggerLoadHistory() {
+  const r = await fetch('/api/triggers/history');
+  const d = await r.json();
+  if (!r.ok) throw new Error(apiErr(d, r.status));
+  triggerRenderHistory(d);
+}
+
+async function triggerClearHistory() {
+  if (!confirm(tx('console.triggers.clearConfirm'))) return;
+  try {
+    const r = await fetch('/api/triggers/history', {method:'DELETE'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(apiErr(d, r.status, 'console.triggers.deleteError'));
+    triggerRenderHistory([]);
+  } catch (e) {
+    alert(tx('console.triggers.clearError', { message: e.message }));
+  }
+}
+
+function triggerHandleEvent(e) {
+  if (e.type === 'trigger-event') triggerLoadHistory().catch(console.error);
+  if (e.type === 'trigger-history-clear') triggerRenderHistory([]);
+}
+
+consoleI18nReady.then(() => {
+  new EventSource('/events').onmessage=e=>(ev=>{
+    consoleLogs.push(ev); if (consoleLogs.length > 2000) consoleLogs.shift();
+    addLog(ev); triggerHandleEvent(ev);
+  })(JSON.parse(e.data));
+  // Load saved triggers and their history when the page opens.
+  triggerLoad().catch(e => {
+    const el = $('triggerList');
+    if (el) el.textContent = tx('console.triggers.loadError', { message: e.message });
+  });
+  triggerLoadHistory().catch(e => {
+    const el = $('triggerHistory');
+    if (el) el.textContent = tx('console.triggers.historyError', { message: e.message });
+  });
+});
+consoleI18nHooks.push(renderTriggerMode,
+  () => { if (Array.isArray(window.codaTriggers) && window.codaTriggerMeta) triggerRenderList(); },
+  () => { if (Array.isArray(window.codaTriggerHistoryItems)) triggerRenderHistory(window.codaTriggerHistoryItems); },
+  () => { if ((window.triggerKnxDrafts || []).length) { window.triggerKnxDrafts = triggerCollectKnxOutputs(); triggerRenderKnxOutputs(); } },
+  () => { paintDiscoveryStatus(); if ($('audDevice_fajr')) for (const [key] of outputKeys) renderDestinationPicker(key); });
+// ---- P1 notifications panel ----
+async function refreshNotifications() {
+  const el = $('notificationsList');
+  if (!el) return;
+  try {
+    const r = await fetch('/api/notifications/recent', {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const body = await r.json();
+    const list = Array.isArray(body.notifications) ? body.notifications : [];
+    if (!list.length) { el.replaceChildren(); const d = document.createElement('div'); d.className = 'sub'; d.textContent = tx('notify.empty'); el.append(d); return; }
+    el.replaceChildren();
+    for (const n of list.slice(0, 20)) {
+      const row = document.createElement('div');
+      row.className = 'notif-row notif-' + (n.severity || 'info');
+      const head = document.createElement('div');
+      head.className = 'notif-head';
+      const sev = document.createElement('span');
+      sev.className = 'notif-sev';
+      sev.textContent = tx(n.severity === 'critical' ? 'notify.critical' : n.severity === 'warning' ? 'notify.warning' : 'notify.info');
+      const text = notifText(n);
+      const title = document.createElement('strong');
+      title.textContent = text.title;
+      const time = document.createElement('time');
+      if (n.at) time.dateTime = n.at;
+      time.textContent = fmtDateTime(n.at);
+      head.append(sev, title, time);
+      const msg = document.createElement('div');
+      msg.className = 'notif-msg';
+      msg.textContent = text.message;
+      row.append(head, msg);
+      if (n.ackRequired && !n.acknowledged) {
+        const ack = document.createElement('button');
+        ack.type = 'button';
+        ack.className = 'notif-ack';
+        ack.textContent = tx('notify.ack');
+        ack.addEventListener('click', async () => {
+          try {
+            await fetch('/api/notifications/' + encodeURIComponent(n.id) + '/ack', {
+              method: 'POST', headers: {'Content-Type':'application/json'},
+              body: JSON.stringify({by: 'dashboard'})
+            });
+            refreshNotifications();
+          } catch (_) {}
+        });
+        row.append(ack);
+      } else if (n.acknowledged) {
+        const ackState = document.createElement('span');
+        ackState.className = 'sub';
+        ackState.textContent = tx('console.notif.ackedBy', { by: n.acknowledged.by });
+        row.append(ackState);
+      }
+      el.append(row);
+    }
+  } catch (_) {
+    // keep the last rendered state; endpoint may be unavailable in read-only setups
+  }
+}
+consoleI18nReady.then(() => {
+  if (!data) { $('cd').textContent = tx('console.next.computing'); }
+  load();refreshConnectionStatuses();refreshMpdStatus();refreshNotifications();setInterval(refreshConnectionStatuses,3000);setInterval(refreshMpdStatus,30000);setInterval(tick,1000);setInterval(load,3600e3);setInterval(refreshNotifications,30000);
+});
+consoleI18nHooks.push(() => { if (data) { refreshConnectionStatuses(); refreshMpdStatus(); refreshNotifications(); } });
+
+// CODA_DISPLAY_CONTROL_PANEL_V1
+(()=>{
+ const ids={
+  language:"dsLanguage",orientation:"dsOrientation",
+  backgroundMode:"dsBackgroundMode",backgroundPosition:"dsBackgroundPosition",
+  backgroundColor:"dsBackgroundColor",overlayColor:"dsOverlayColor",
+  overlayOpacity:"dsOverlayOpacity",textColor:"dsTextColor",
+  titleColor:"dsTitleColor",accentColor:"dsAccentColor",
+  cardColor:"dsCardColor",prayerCardColor:"dsPrayerCardColor",
+  nextCardColor:"dsNextCardColor",cardOpacity:"dsCardOpacity",
+  fontScale:"dsFontScale",borderColor:"dsBorderColor",
+  borderWidth:"dsBorderWidth",spacing:"dsSpacing",cardScale:"dsCardScale",
+  androidTvMode:"dsAndroidTvMode",showClock:"dsShowClock",
+  showGregorian:"dsShowGregorian",showHijri:"dsShowHijri",
+  showNextPrayer:"dsShowNextPrayer",showCountdown:"dsShowCountdown",
+  showSunrise:"dsShowSunrise",showStatus:"dsShowStatus",
+  showFullscreenButton:"dsShowFullscreenButton"
+ };
+ const defaults={
+  language:"fr",orientation:"landscape",backgroundMode:"photo",
+  backgroundPosition:"center",backgroundColor:"#020805",
+  overlayColor:"#00230f",overlayOpacity:70,
+  textColor:"#ffffff",titleColor:"#f3dfaa",accentColor:"#d3b76d",
+  cardColor:"#ffffff",prayerCardColor:"#ffffff",nextCardColor:"#d3b76d",
+  cardOpacity:12,fontScale:100,
+  layoutOrder:["header","dates","clock","next","prayers","status"],
+  borderColor:"#ffffff",borderWidth:1,spacing:12,cardScale:100,
+  androidTvMode:true,
+  showClock:true,showGregorian:true,showHijri:true,
+  showNextPrayer:true,showCountdown:true,showSunrise:true,
+  showStatus:false,showFullscreenButton:true
+ };
+ const form=document.getElementById("displaySettingsForm");
+ if(!form)return;
+ const el=id=>document.getElementById(id);
+ const status=el("dsStatus");
+ const orderBox=el("dsLayoutOrder");
+ const orderLabels={
+ header:"console.display.orderHeader",
+  dates:"console.display.orderDates",
+  clock:"console.display.orderClock",
+  next:"console.display.orderNext",
+  prayers:"console.display.orderPrayers",
+  status:"console.display.orderStatus"
+ };
+ let layoutOrder=defaults.layoutOrder.slice();
+
+ function renderOrder(){
+  orderBox.innerHTML="";
+  layoutOrder.forEach((key,pos)=>{
+   const li=document.createElement("li");
+   li.style.cssText="display:flex;align-items:center;gap:8px;margin:5px 0";
+   const name=document.createElement("span");
+   name.textContent=orderLabels[key]?tx(orderLabels[key]):key;
+   name.style.flex="1";
+   const up=document.createElement("button");
+   up.type="button";up.textContent="↑";up.disabled=pos===0;up.title=tx("console.display.moveUp");up.setAttribute("aria-label",up.title);
+   up.dataset.move="up";up.dataset.pos=pos;
+   const down=document.createElement("button");
+   down.type="button";down.textContent="↓";down.disabled=pos===layoutOrder.length-1;down.title=tx("console.display.moveDown");down.setAttribute("aria-label",down.title);
+   down.dataset.move="down";down.dataset.pos=pos;
+   li.append(name,up,down);
+   orderBox.appendChild(li);
+  });
+ }
+
+ orderBox.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-move]");
+  if(!button)return;
+  const pos=Number(button.dataset.pos);
+  const target=button.dataset.move==="up"?pos-1:pos+1;
+  if(target<0||target>=layoutOrder.length)return;
+  [layoutOrder[pos],layoutOrder[target]]=[layoutOrder[target],layoutOrder[pos]];
+  renderOrder();
+  sendPreview();
+ });
+
+ function fill(v){
+  layoutOrder=Array.isArray(v.layoutOrder)?v.layoutOrder.slice():defaults.layoutOrder.slice();
+  renderOrder();
+  Object.entries(ids).forEach(([key,id])=>{
+   const node=el(id);
+   if(!node)return;
+   if(node.type==="checkbox")node.checked=!!v[key];
+   else node.value=v[key]??defaults[key];
+  });
+ }
+ function collect(){
+  const out={};
+  Object.entries(ids).forEach(([key,id])=>{
+   const node=el(id);
+   out[key]=node.type==="checkbox"?node.checked:
+    (node.type==="number"?Number(node.value):node.value);
+  });
+  out.layoutOrder=layoutOrder.slice();
+  return out;
+ }
+ function sendPreview(){
+  const frame=el("dsPreview");
+  if(!frame||!frame.contentWindow)return;
+  frame.contentWindow.postMessage(
+   {type:"coda-display-preview",settings:collect()},
+   location.protocol+"//"+location.hostname+":3003"
+  );
+ }
+ async function load(){
+  try{
+   const r=await fetch("/api/display-settings",{cache:"no-store"});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw Error(apiErr(d,r.status));
+   fill({...defaults,...d});
+   status.textContent=tx("console.display.loaded");
+  }catch(e){status.textContent=tx("console.display.readError",{message:e.message});}
+ }
+ async function save(values){
+  status.textContent=tx("console.common.saving");
+  try{
+   const r=await fetch("/api/display-settings",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(values)
+   });
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||!d.ok)throw Error(apiErr(d,r.status,"console.display.saveFailed"));
+   fill({...defaults,...d.settings});
+   const frame=el("dsPreview");
+   if(frame&&frame.contentWindow)frame.contentWindow.postMessage(
+    {type:"coda-display-preview-clear"},
+    location.protocol+"//"+location.hostname+":3003"
+   );
+   status.textContent=tx("console.display.saved");
+  }catch(e){status.textContent=tx("console.common.error",{message:e.message});}
+ }
+ form.addEventListener("input",sendPreview);
+ form.addEventListener("change",sendPreview);
+ form.addEventListener("submit",e=>{
+  e.preventDefault();
+  save(collect());
+ });
+ el("dsReset").addEventListener("click",()=>{
+  if(!confirm(tx("console.display.resetConfirm")))return;
+  save(defaults);
+ });
+
+ el("dsUpload").addEventListener("click",async()=>{
+  const file=el("dsBackgroundFile").files[0];
+  if(!file){status.textContent=tx("console.display.selectImage");return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+   status.textContent=tx("console.display.badFormat");return;
+  }
+  if(file.size>8*1024*1024){
+   status.textContent=tx("console.display.tooLarge");return;
+  }
+  status.textContent=tx("console.display.uploading");
+  try{
+   const r=await fetch("/api/display-background",{
+    method:"PUT",headers:{"Content-Type":file.type},body:file
+   });
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||!d.ok)throw Error(apiErr(d,r.status,"console.display.uploadFailed"));
+   await load();
+   status.textContent=tx("console.display.uploaded");
+  }catch(e){status.textContent=tx("console.display.imageError",{message:e.message});}
+ });
+
+ el("dsPreview").addEventListener("load",()=>sendPreview());
+ el("dsPreview").src="http://"+location.hostname+":3003/";
+ consoleI18nHooks.push(renderOrder);
+ consoleI18nReady.then(load);
+})();
+
+</script>
+<script>
+(()=>{const box=document.getElementById('dsFrameBox'),frame=document.getElementById('dsPreview'),sel=document.getElementById('dsOrientation');
+const fit=()=>{const room=box.parentElement.clientWidth;if(!room)return;const p=sel.value==='portrait',w=p?720:1280,h=p?1280:720,k=Math.min(room/w,480/h);
+frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+k+')';box.style.width=w*k+'px';box.style.height=h*k+'px'};
+new ResizeObserver(fit).observe(box.parentElement);sel.addEventListener('change',fit);setInterval(fit,1000)})();
+</script>
+<section class="card" id="phase3-section">
+<details>
+<summary class="card-title coda-section-toggle" data-i18n="console.phase3.title">Mode prière · Ramadan · Jumua</summary>
+<p class="sub" data-i18n="console.phase3.lead">Le son de l'adhan se règle dans « Sorties par prière — MQTT / KNX / Audio », avec les sorties de chaque prière.</p>
+
+<details class="ds-group"><summary data-i18n="console.phase3.pmTitle">🕌 Mode prière (MQTT)</summary>
+<div class="settings-grid ds-checks">
+<label><input type="checkbox" id="p3-pm-enabled"> <span data-i18n="console.phase3.pmEnabled">Mode prière activé</span></label>
+<label><input type="checkbox" id="p3-ph-before"> <span data-i18n="console.phase3.before">Avant</span></label>
+<label><input type="checkbox" id="p3-ph-adhan"> <span data-i18n="console.phase3.adhan">Adhan</span></label>
+<label><input type="checkbox" id="p3-ph-iqama"> <span data-i18n="console.phase3.iqama">Iqama</span></label>
+<label><input type="checkbox" id="p3-ph-after"> <span data-i18n="console.phase3.after">Après</span></label>
+</div>
+<div class="settings-grid">
+<div class="field"><label for="p3-before"><span data-i18n="console.phase3.beforeMin">Avant (min)</span> <span id="p3-before-v"></span></label>
+<input type="range" id="p3-before" min="0" max="30" value="5"></div>
+<div class="field"><label for="p3-after"><span data-i18n="console.phase3.afterMin">Après (min)</span> <span id="p3-after-v"></span></label>
+<input type="range" id="p3-after" min="0" max="60" value="10"></div>
+</div>
+</details>
+
+<details class="ds-group"><summary data-i18n="console.phase3.ramadanTitle">🌙 Ramadan · Jumua</summary>
+<div class="settings-grid">
+<div class="field"><label for="p3-ramadan" data-i18n="console.phase3.ramadan">Ramadan</label>
+<select id="p3-ramadan"><option value="auto" data-i18n="console.phase3.ramadanAuto">Automatique (calendrier hégirien)</option><option value="on" data-i18n="console.phase3.yes">Oui</option><option value="off" data-i18n="console.phase3.no">Non</option></select></div>
+<div class="field"><label for="p3-hijri"><span data-i18n="console.phase3.hijri">Correction de la date hégirienne</span> <span id="p3-hijri-v"></span></label>
+<input type="range" id="p3-hijri" min="-2" max="2" step="1" value="0"></div>
+<div class="field"><label for="p3-jumua" data-i18n="console.phase3.jumuaTime">Heure de la Jumua (vide = Dhuhr)</label>
+<input type="time" id="p3-jumua"></div>
+<div class="field"><label><input type="checkbox" id="p3-jumua-reminder"> <span data-i18n="console.phase3.jumuaReminder">Rappel Jumua 1 h avant (MQTT)</span></label></div>
+</div>
+</details>
+
+<button class="submit" type="button" id="p3-save" data-i18n="console.phase3.save">Enregistrer</button>
+<span id="p3-msg" class="sub" role="status"></span>
+</details>
+</section>
+<script>
+(function(){
+ const el=id=>document.getElementById(id);
+ function msg(t){el('p3-msg').textContent=t;}
+ async function human(r,fallback){
+   const d=await r.json().catch(()=>({}));
+   return r.ok?fallback:tx('console.common.error',{message:apiErr(d,r.status)});
+ }
+ async function load(){
+  try{
+   const r=await fetch('/api/phase3/settings'); const d=await r.json(); const s=d.phase3;
+   el('p3-pm-enabled').checked=s.prayerMode.enabled;
+   el('p3-before').value=s.prayerMode.beforeMin;
+   el('p3-after').value=s.prayerMode.afterMin;
+   for(const ph of ['before','adhan','iqama','after']) el('p3-ph-'+ph).checked=s.prayerMode.phases[ph];
+   el('p3-ramadan').value=s.ramadanOverride;
+   el('p3-hijri').value=s.hijriCorrection;
+   el('p3-jumua').value=d.jumuaTime||'';
+   el('p3-jumua-reminder').checked=s.jumuaReminder;
+   sync();
+  }catch(e){msg(tx('console.common.error',{message:e.message}));}
+ }
+ function sync(){
+  el('p3-before-v').textContent=tx('console.phase3.minutes',{n:el('p3-before').value});
+  el('p3-after-v').textContent=tx('console.phase3.minutes',{n:el('p3-after').value});
+  const h=Number(el('p3-hijri').value);
+  el('p3-hijri-v').textContent=tx('console.phase3.days',{n:(h>0?'+'+h:h)});
+ }
+ ['p3-before','p3-after','p3-hijri'].forEach(id=>el(id).oninput=sync);
+ el('p3-save').onclick=async()=>{
+  const phase3={
+   prayerMode:{enabled:el('p3-pm-enabled').checked,
+    beforeMin:Number(el('p3-before').value), afterMin:Number(el('p3-after').value),
+    phases:{before:el('p3-ph-before').checked,adhan:el('p3-ph-adhan').checked,
+     iqama:el('p3-ph-iqama').checked,after:el('p3-ph-after').checked}},
+   ramadanOverride:el('p3-ramadan').value,
+   hijriCorrection:Number(el('p3-hijri').value),
+   jumuaReminder:el('p3-jumua-reminder').checked, iftarEvent:true, imsakEvent:true};
+  const r=await fetch('/api/phase3/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({phase3,jumuaTime:el('p3-jumua').value})});
+  msg(await human(r,tx('console.phase3.saved')));
+ };
+ consoleI18nHooks.push(sync);
+ consoleI18nReady.then(load);
+})();
+</script>
+</body>
+</html>

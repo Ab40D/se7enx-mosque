@@ -1,0 +1,15 @@
+{
+  "domain": "se7enx",
+  "name": "SE7ENX",
+  "codeowners": [
+    "@Ab40D"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Ab40D/se7enx-home-assistant",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Ab40D/se7enx-home-assistant/issues",
+  "requirements": [],
+  "version": "1.2.0"
+}

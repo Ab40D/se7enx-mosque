@@ -1,0 +1,235 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to SE7ENX",
+        "description": "Enter the address of your SE7ENX server and an API token. An SE7ENX administrator creates the token in the Mosque Dashboard: Administration → Accounts and roles → New API token, on the account whose role Home Assistant should use (viewer for read-only building data, muezzin or imam to handle their notices).",
+        "data": {
+          "url": "Server address",
+          "token": "API token",
+          "verify_ssl": "Verify the TLS certificate"
+        },
+        "data_description": {
+          "url": "For example http://se7enx.local:3000 or https://se7enx.example.org",
+          "token": "Starts with sx_. It is stored in Home Assistant and never shown again."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New API token needed",
+        "description": "SE7ENX rejected the API token for {name} (revoked, expired or account disabled). Create a new token in SE7ENX and enter it here.",
+        "data": {
+          "token": "New API token"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Invalid address. Use http(s)://host:port, without user name or query.",
+      "invalid_token_format": "SE7ENX API tokens start with sx_.",
+      "invalid_auth": "The token was rejected. Check that it is complete and not revoked.",
+      "insufficient_permissions": "This account's role cannot read the SE7ENX overview.",
+      "cannot_connect": "Cannot reach the server. Check the address, the port and the network.",
+      "not_se7enx": "The server answered, but it is not a compatible SE7ENX server (version 1.1 or later is required).",
+      "unknown": "Unexpected error, see the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This SE7ENX server is already configured. Its address has been updated.",
+      "reauth_successful": "The new token works. SE7ENX is connected again.",
+      "wrong_server": "This token belongs to a different SE7ENX installation."
+    },
+    "create_entry": {
+      "default": "Connected with the {role} role."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SE7ENX options",
+        "data": {
+          "scan_interval": "Polling interval",
+          "allow_notice_actions": "Allow notice actions"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant reads SE7ENX (10–300 s).",
+          "allow_notice_actions": "Lets automations acknowledge or mark notices as read, as the SE7ENX account of the token. Off by default. Nothing else can be controlled from Home Assistant."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_prayer": {
+        "name": "Next prayer",
+        "state": {
+          "fajr": "Fajr",
+          "dhuhr": "Dhuhr",
+          "jumua": "Jumu'ah",
+          "asr": "Asr",
+          "maghrib": "Maghrib",
+          "isha": "Isha"
+        }
+      },
+      "next_adhan": {
+        "name": "Next adhan"
+      },
+      "next_iqama": {
+        "name": "Next iqama"
+      },
+      "prayer_fajr": {
+        "name": "Fajr"
+      },
+      "prayer_sunrise": {
+        "name": "Sunrise"
+      },
+      "prayer_dhuhr": {
+        "name": "Dhuhr"
+      },
+      "prayer_asr": {
+        "name": "Asr"
+      },
+      "prayer_maghrib": {
+        "name": "Maghrib"
+      },
+      "prayer_isha": {
+        "name": "Isha"
+      },
+      "iqama_fajr": {
+        "name": "Fajr iqama"
+      },
+      "iqama_dhuhr": {
+        "name": "Dhuhr iqama"
+      },
+      "iqama_asr": {
+        "name": "Asr iqama"
+      },
+      "iqama_maghrib": {
+        "name": "Maghrib iqama"
+      },
+      "iqama_isha": {
+        "name": "Isha iqama"
+      },
+      "mqtt_state": {
+        "name": "MQTT state",
+        "state": {
+          "connected": "Connected",
+          "disconnected": "Disconnected",
+          "disabled": "Disabled"
+        }
+      },
+      "hijri_date": {
+        "name": "Hijri date"
+      },
+      "notices_open": {
+        "name": "Notices awaiting acknowledgement"
+      },
+      "notices_missed": {
+        "name": "Notices not acknowledged in time"
+      },
+      "building_power": {
+        "name": "Power now"
+      },
+      "building_energy_today": {
+        "name": "Energy today"
+      },
+      "building_alarms": {
+        "name": "Building alarms"
+      },
+      "zone_hall_temperature": {
+        "name": "Prayer hall temperature"
+      },
+      "zone_women_temperature": {
+        "name": "Women's hall temperature"
+      },
+      "zone_ablution_temperature": {
+        "name": "Ablution area temperature"
+      },
+      "zone_courtyard_temperature": {
+        "name": "Courtyard temperature"
+      },
+      "zone_minaret_temperature": {
+        "name": "Minaret temperature"
+      },
+      "zone_temperature": {
+        "name": "{zone} temperature"
+      }
+    },
+    "binary_sensor": {
+      "notice_awaiting": {
+        "name": "Notice awaiting acknowledgement"
+      },
+      "jumua_today": {
+        "name": "Jumu'ah today"
+      },
+      "ramadan": {
+        "name": "Ramadan"
+      },
+      "simulation_mode": {
+        "name": "Simulation mode"
+      },
+      "mqtt_connected": {
+        "name": "MQTT broker"
+      },
+      "prayer_time_fallback": {
+        "name": "Calculated times in use"
+      },
+      "building_alarm": {
+        "name": "Building alarm"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "No connected SE7ENX server matches this request."
+    },
+    "entry_required": {
+      "message": "Several SE7ENX servers are configured: choose one with config_entry_id."
+    },
+    "actions_disabled": {
+      "message": "Notice actions are disabled. Enable them in the SE7ENX integration options."
+    },
+    "role_not_allowed": {
+      "message": "The SE7ENX role of this token does not have the {permission} permission."
+    },
+    "notice_not_found": {
+      "message": "This notice does not exist on the SE7ENX server."
+    },
+    "server_refused": {
+      "message": "SE7ENX refused the action ({code}). The notice may be addressed to another role."
+    },
+    "auth_failed": {
+      "message": "SE7ENX rejected the API token. Re-authenticate the integration."
+    },
+    "cannot_connect": {
+      "message": "The SE7ENX server could not be reached."
+    }
+  },
+  "services": {
+    "acknowledge_notice": {
+      "name": "Acknowledge notice",
+      "description": "Acknowledges an SE7ENX notice as the account of the API token. Requires notice actions to be enabled and the notifications:ack permission.",
+      "fields": {
+        "notice_id": {
+          "name": "Notice",
+          "description": "Id of the notice (attribute notices of the open-notices sensor)."
+        },
+        "config_entry_id": {
+          "name": "SE7ENX server",
+          "description": "Only needed when several SE7ENX servers are configured."
+        }
+      }
+    },
+    "mark_notice_read": {
+      "name": "Mark notice as read",
+      "description": "Marks an SE7ENX notice as read by the account of the API token. Requires notice actions to be enabled.",
+      "fields": {
+        "notice_id": {
+          "name": "Notice",
+          "description": "Id of the notice (attribute notices of the open-notices sensor)."
+        },
+        "config_entry_id": {
+          "name": "SE7ENX server",
+          "description": "Only needed when several SE7ENX servers are configured."
+        }
+      }
+    }
+  }
+}

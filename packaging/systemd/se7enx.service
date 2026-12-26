@@ -1,0 +1,46 @@
+# SE7ENX main server — /etc/systemd/system/se7enx.service
+# Install guide: docs/INSTALL.md. Code in /opt/se7enx (read-only for the
+# service), state in /var/lib/se7enx, configuration in /etc/se7enx/se7enx.env.
+[Unit]
+Description=SE7ENX - prayer times, mosque management and building monitoring
+Documentation=file:/opt/se7enx/docs/INSTALL.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=se7enx
+Group=se7enx
+WorkingDirectory=/opt/se7enx
+EnvironmentFile=/etc/se7enx/se7enx.env
+ExecStart=/usr/bin/node /opt/se7enx/server.js
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+UMask=0027
+
+# Hardening: the server writes only to its data directory.
+ReadWritePaths=/var/lib/se7enx
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+# IP for HTTP/MQTT/KNXnet-IP/receivers, netlink for interface discovery.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

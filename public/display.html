@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horaires de prière</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(140deg,#071b15,#18543d);color:white;font-family:Arial;text-align:center}
+main{max-width:1450px;margin:auto;padding:25px}
+h1{font-size:clamp(32px,5vw,60px);color:#f3dfaa}
+#mosque{font-size:25px}
+.dates{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:20px}
+.dates div{padding:12px 20px;border:1px solid #c8ae69;border-radius:12px;font-size:20px}
+#clock{font-size:clamp(50px,8vw,90px);color:#f3dfaa;font-weight:bold;margin:20px}
+.next{max-width:850px;margin:20px auto;background:#d3b76d;color:#17251c;padding:22px;border-radius:18px}
+.next strong{display:block;font-size:clamp(32px,5vw,55px);margin:10px}
+#count{font-size:30px}
+h2{color:#f3dfaa;font-size:32px}
+#prayers{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.prayer{background:#ffffff18;border:1px solid #ffffff40;border-radius:15px;padding:25px 5px}
+.prayer.active{background:#d3b76d;color:#17251c}
+.name{font-size:22px;font-weight:bold}
+.time{font-size:35px;font-weight:bold;margin-top:12px}
+#status{margin:20px;color:#c5d8ce}
+/* Masquer définitivement le statut sur l’écran public 3003 */
+section[data-display-slot="status"]{display:none!important}
+
+@media(max-width:800px){#prayers{grid-template-columns:repeat(3,1fr)}}
+
+body {
+  background: #050505 !important;
+  position: relative;
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.86)),
+    url("/backdrop.svg") center center / cover no-repeat;
+  opacity: .95;
+  pointer-events: none;
+}
+main {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Fond noir avec photo de mosquee et voile vert */
+body {
+  background: #020805 !important;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(0,35,15,.70), rgba(0,0,0,.78)),
+    url("/backdrop.svg") center center / cover no-repeat;
+  pointer-events: none;
+}
+main {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* AFFICHAGE PLEIN ECRAN */
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+main {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 !important;
+  padding: 24px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+
+/* CODA_DYNAMIC_DISPLAY_V1 */
+:root {
+ --bg-color:#020805;
+ --overlay-rgba:rgba(0,35,15,.70);
+ --bg-image:url("/backdrop.svg");
+ --text-color:#ffffff;
+ --title-color:#f3dfaa;
+ --accent-color:#d3b76d;
+ --card-bg:rgba(255,255,255,.12);
+ --font-scale:1;
+ --background-position:center;
+ --border-color:rgba(255,255,255,.7);
+ --border-width:1px;
+ --display-spacing:12px;
+ --card-scale:1;
+}
+body { color:var(--text-color)!important; background:var(--bg-color)!important; }
+body::before {
+ background:linear-gradient(var(--overlay-rgba),var(--overlay-rgba)),
+            var(--bg-image) var(--background-position) / cover no-repeat!important;
+ opacity:1!important;
+}
+h1,h2,#clock { color:var(--title-color)!important; }
+.next { background:var(--next-card-bg)!important; }
+.prayer { background:var(--prayer-card-bg)!important; color:var(--text-color); }
+.prayer.active { background:var(--accent-color)!important; color:#17251c!important; }
+html { zoom:var(--font-scale); }
+#fullscreenBtn {
+ position:fixed; right:12px; top:12px; z-index:20;
+ border:1px solid var(--accent-color); border-radius:9px;
+ padding:10px 14px; background:#101a14; color:white;
+ cursor:pointer; font-size:15px;
+}
+body.portrait main { justify-content:flex-start; gap:10px; padding:12px!important; }
+body.portrait #prayers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+body.portrait .prayer { padding:12px 4px; }
+body.portrait .time { font-size:clamp(22px,5vw,35px); }
+body.portrait .name { font-size:clamp(15px,3vw,22px); }
+body.portrait .next { margin:8px auto; padding:12px; }
+body.portrait #clock { margin:8px; }
+body.portrait { overflow-y:auto!important; }
+body.portrait main { min-height:100dvh; }
+html[dir="rtl"] body { direction:rtl; }
+html[dir="rtl"] #fullscreenBtn { right:auto; left:12px; }
+
+/* CODA_DISPLAY_LAYOUT_SETTINGS */
+#prayers {
+  gap:var(--display-spacing)!important;
+}
+.prayer {
+  border:var(--border-width) solid var(--border-color)!important;
+  padding:calc(14px * var(--card-scale))!important;
+}
+.next {
+  border:var(--border-width) solid var(--border-color)!important;
+  padding:calc(16px * var(--card-scale))!important;
+}
+body.android-tv #fullscreenBtn {
+  min-width:150px;
+  min-height:54px;
+  font-size:20px;
+}
+body.android-tv main {
+  padding:32px!important;
+}
+@media (max-width:900px) {
+  body.android-tv main {padding:16px!important;}
+}
+
+
+/* CODA_LANDSCAPE_SCREEN_FIT_V1 */
+@media (orientation: landscape) {
+  body.landscape {
+    overflow: hidden!important;
+  }
+
+  body.landscape main {
+    width: 100%!important;
+    height: 100dvh!important;
+    min-height: 0!important;
+    padding: clamp(42px, 5vh, 58px) clamp(12px, 2vw, 28px) 12px!important;
+    display: flex!important;
+    flex-direction: column!important;
+    justify-content: space-evenly!important;
+    gap: clamp(4px, 1vh, 12px)!important;
+  }
+
+  body.landscape h1 {
+    font-size: clamp(22px, 3.2vw, 42px)!important;
+    margin: 2px 0!important;
+  }
+
+  body.landscape #mosque {
+    font-size: clamp(15px, 1.7vw, 22px)!important;
+  }
+
+  body.landscape .dates {
+    gap: 8px!important;
+    margin: 4px 0!important;
+  }
+
+  body.landscape .dates div {
+    padding: 6px 12px!important;
+    font-size: clamp(13px, 1.4vw, 19px)!important;
+  }
+
+  body.landscape #clock {
+    font-size: clamp(34px, 6vh, 66px)!important;
+    margin: 2px 0!important;
+    line-height: 1.05!important;
+  }
+
+  body.landscape .next {
+    width: min(100%, 760px)!important;
+    max-width: 760px!important;
+    margin: 4px auto!important;
+    padding: clamp(8px, 1.3vh, 14px)!important;
+    border-radius: 14px!important;
+  }
+
+  body.landscape .next > div {
+    font-size: clamp(14px, 1.7vw, 21px)!important;
+  }
+
+  body.landscape .next strong {
+    font-size: clamp(25px, 4vh, 42px)!important;
+    margin: 3px!important;
+    line-height: 1.1!important;
+  }
+
+  body.landscape #count {
+    font-size: clamp(17px, 2.4vh, 25px)!important;
+  }
+
+  body.landscape h2 {
+    font-size: clamp(19px, 2.5vw, 29px)!important;
+    margin: 4px 0!important;
+  }
+
+  body.landscape #prayers {
+    grid-template-columns: repeat(6, minmax(0, 1fr))!important;
+    gap: clamp(5px, .8vw, 10px)!important;
+  }
+
+  body.landscape .prayer {
+    min-width: 0!important;
+    padding: clamp(7px, 1.1vh, 13px) 4px!important;
+    border-radius: 11px!important;
+  }
+
+  body.landscape .name {
+    font-size: clamp(14px, 1.7vw, 20px)!important;
+  }
+
+  body.landscape .time {
+    font-size: clamp(21px, 3vh, 31px)!important;
+    margin-top: 5px!important;
+  }
+
+  body.landscape.android-tv main {
+    padding: clamp(42px, 5vh, 58px) clamp(12px, 2vw, 28px) 12px!important;
+  }
+}
+
+/* CODA_COMPACT_SCREEN_FIT_V2 */
+@media (orientation: landscape) {
+  body.landscape main {
+    height:100dvh!important;
+    min-height:0!important;
+    padding:42px 12px 6px!important;
+    justify-content:flex-start!important;
+    gap:4px!important;
+    overflow:hidden!important;
+  }
+  body.landscape h1 {
+    font-size:clamp(20px,2.5vw,32px)!important;
+    margin:0!important;
+    line-height:1.1!important;
+  }
+  body.landscape #mosque {
+    font-size:clamp(13px,1.3vw,18px)!important;
+    line-height:1.1!important;
+  }
+  body.landscape .dates {
+    margin:2px 0!important;
+    gap:5px!important;
+  }
+  body.landscape .dates div {
+    padding:4px 9px!important;
+    font-size:clamp(11px,1.1vw,15px)!important;
+  }
+  body.landscape #clock {
+    font-size:clamp(30px,5vh,48px)!important;
+    margin:2px 0!important;
+    line-height:1!important;
+  }
+  body.landscape .next {
+    margin:2px auto!important;
+    padding:5px 10px!important;
+    max-width:650px!important;
+  }
+  body.landscape .next strong {
+    font-size:clamp(22px,3vh,32px)!important;
+    margin:2px!important;
+  }
+  body.landscape #count {
+    font-size:clamp(15px,2vh,20px)!important;
+  }
+  body.landscape h2 {
+    font-size:clamp(17px,2vw,23px)!important;
+    margin:2px 0!important;
+  }
+  body.landscape #prayers {
+    gap:5px!important;
+  }
+  body.landscape .prayer {
+    padding:5px 2px!important;
+    border-radius:8px!important;
+  }
+  body.landscape .name {
+    font-size:clamp(12px,1.3vw,16px)!important;
+  }
+  body.landscape .time {
+    font-size:clamp(18px,2.4vh,25px)!important;
+    margin-top:3px!important;
+  }
+}
+
+
+
+
+
+
+
+
+
+html body main { height:100dvh!important; min-height:0!important; max-height:100dvh!important; box-sizing:border-box!important; margin:0!important;  justify-content:flex-start!important; overflow:hidden!important; }
+
+/* CODA_MOSQUE_NEXT_TO_PRAYER_TITLE */
+.prayers-heading {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:16px!important;
+  margin:4px auto 8px!important;
+}
+.prayers-heading h2 { margin:0!important; }
+.prayers-heading #mosque {
+  font-size:clamp(14px,1.5vw,21px)!important;
+  font-weight:600!important;
+  padding-inline-start:16px!important;
+  border-inline-start:2px solid var(--border-color)!important;
+}
+
+/* CODA_FORCE_TITLE_AND_MOSQUE_INLINE */
+.prayers-heading {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  gap:12px!important;
+  white-space:nowrap!important;
+}
+.prayers-heading h2 {
+  flex:0 1 auto!important;
+  white-space:nowrap!important;
+  font-size:clamp(15px,2vw,25px)!important;
+}
+.prayers-heading #mosque {
+  flex:0 1 auto!important;
+  white-space:nowrap!important;
+  font-size:clamp(12px,1.5vw,19px)!important;
+  padding-inline-start:12px!important;
+  border-inline-start:2px solid var(--border-color)!important;
+}
+
+/* CODA_HEADING_INLINE_FINAL */
+html body main section[data-display-slot="prayers"] .prayers-heading {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  gap:14px!important;
+  white-space:nowrap!important;
+}
+html body main section[data-display-slot="prayers"] .prayers-heading h2 {
+  display:inline-block!important;
+  flex:none!important;
+  width:auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+html body main section[data-display-slot="prayers"] .prayers-heading #mosque {
+  display:inline-block!important;
+  flex:none!important;
+  width:auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  border-inline-start:2px solid var(--border-color)!important;
+  padding-inline-start:14px!important;
+}
+
+/* CODA_HEADING_TWO_COLUMNS */
+html body main section[data-display-slot="prayers"] .prayers-heading {
+  display:grid!important;
+  grid-template-columns:max-content max-content!important;
+  grid-auto-flow:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  column-gap:14px!important;
+  width:100%!important;
+  white-space:nowrap!important;
+}
+html body main section[data-display-slot="prayers"] .prayers-heading h2,
+html body main section[data-display-slot="prayers"] .prayers-heading #mosque {
+  display:block!important;
+  width:auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+
+/* CODA_HIDE_PRAYER_SECTION_TITLE */
+html body .prayers-heading {
+  display:none!important;
+}
+
+/* CODA_BALANCED_LANDSCAPE_SPACING */
+@media (orientation: landscape) {
+  html body main {
+    padding:12px 12px 8px!important;
+    justify-content:space-evenly!important;
+    gap:6px!important;
+  }
+}
+
+
+/* CODA_PORTRAIT_FIT_486x695 */
+@media (max-width:600px) and (max-height:800px) {
+  html,body {height:100%!important;overflow:hidden!important;}
+  html body main {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    padding:6px 8px!important;
+    gap:4px!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body main > section {margin:0!important;flex:0 0 auto!important;}
+  #fullscreenBtn {
+    min-height:30px!important;
+    height:30px!important;
+    padding:3px 10px!important;
+    font-size:12px!important;
+  }
+  section[data-display-slot="header"] h1 {
+    font-size:clamp(19px,4.5vw,25px)!important;
+    line-height:1.1!important;
+    margin:2px 0!important;
+  }
+  .dates {
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    justify-content:center!important;
+    gap:4px!important;
+    margin:2px 0!important;
+  }
+  .dates div {
+    padding:4px 5px!important;
+    font-size:clamp(10px,2.4vw,12px)!important;
+    line-height:1.2!important;
+  }
+  html body #clock {
+    font-size:clamp(34px,8vw,42px)!important;
+    line-height:1!important;
+    margin:2px 0!important;
+  }
+  html body .next {
+    width:100%!important;
+    max-width:none!important;
+    margin:2px auto!important;
+    padding:6px 8px!important;
+    border-radius:10px!important;
+  }
+  html body .next strong {
+    font-size:clamp(22px,5.5vw,28px)!important;
+    margin:2px!important;
+    line-height:1.1!important;
+  }
+  html body #count {
+    font-size:16px!important;
+    line-height:1.2!important;
+  }
+  html body #prayers {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:4px!important;
+  }
+  html body .prayer {
+    min-width:0!important;
+    padding:5px 2px!important;
+    border-radius:8px!important;
+  }
+  html body .name {
+    font-size:12px!important;
+    line-height:1.1!important;
+  }
+  html body .time {
+    font-size:18px!important;
+    margin-top:3px!important;
+    line-height:1.1!important;
+  }
+}
+
+
+/* CODA_TIGHT_TITLE_DATES */
+@media (max-width:600px) and (max-height:800px) {
+  html body main section[data-display-slot="header"] {
+    margin-bottom:0!important;
+    padding-bottom:0!important;
+  }
+  html body main section[data-display-slot="header"] h1 {
+    margin:0 0 1px!important;
+    padding:0!important;
+    line-height:1.05!important;
+  }
+  html body main .dates {
+    margin:0!important;
+    padding:0!important;
+    gap:2px!important;
+    row-gap:1px!important;
+    column-gap:3px!important;
+    line-height:1.1!important;
+  }
+  html body main .dates div {
+    margin:0!important;
+    padding:2px 5px!important;
+    line-height:1.1!important;
+  }
+}
+
+
+/* CODA_NEXT_PRAYER_COMPACT_INLINE */
+@media (max-width:600px) and (max-height:800px) {
+  html body main .next {
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex-wrap:nowrap!important;
+    gap:7px!important;
+    width:100%!important;
+    margin:2px auto!important;
+    padding:6px 5px!important;
+    min-width:0!important;
+  }
+  html body main .next > div {
+    display:inline!important;
+    font-size:11px!important;
+    white-space:nowrap!important;
+    margin:0!important;
+  }
+  html body main .next strong {
+    display:inline!important;
+    font-size:16px!important;
+    white-space:nowrap!important;
+    margin:0!important;
+  }
+  html body main .next #count {
+    display:inline!important;
+    font-size:13px!important;
+    white-space:nowrap!important;
+    margin:0!important;
+  }
+}
+
+
+
+/* CODA_TV_UNIFIED_LAYOUT */
+@media (orientation:landscape) and (min-width:900px) {
+  html, body {
+    width:100%!important;
+    height:100%!important;
+    min-height:100%!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+
+  html body main {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto minmax(0,1fr) auto!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:10px 22px!important;
+    gap:7px!important;
+    overflow:hidden!important;
+  }
+
+  html body main > #fullscreenBtn {
+    justify-self:start!important;
+    height:28px!important;
+    min-height:28px!important;
+    padding:2px 10px!important;
+    margin:0!important;
+  }
+
+  html body main > section {
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+
+  html body main section[data-display-slot="header"] h1 {
+    margin:0!important;
+    line-height:1.05!important;
+    font-size:clamp(24px,2.5vw,36px)!important;
+  }
+
+  html body main .dates {
+    display:flex!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:10px!important;
+    margin:0!important;
+  }
+
+  html body main .dates div {
+    padding:3px 9px!important;
+    line-height:1.15!important;
+  }
+
+  html body main #clock {
+    font-size:clamp(44px,5.8vh,68px)!important;
+    line-height:1!important;
+    margin:0!important;
+  }
+
+  html body main section[data-display-slot="prayers"] {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    min-height:0!important;
+    height:100%!important;
+    overflow:hidden!important;
+  }
+
+  html body main section[data-display-slot="prayers"] .prayers-heading {
+    flex:0 0 auto!important;
+    margin:0 0 8px!important;
+  }
+
+  html body main #prayers {
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(110px,1fr)!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    justify-items:stretch!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    gap:6px!important;
+    margin:0!important;
+  }
+
+  html body main #prayers .prayer {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    height:auto!important;
+    min-width:0!important;
+    min-height:110px!important;
+    max-height:none!important;
+    box-sizing:border-box!important;
+    padding:12px 5px!important;
+    margin:0!important;
+    border-radius:11px!important;
+  }
+
+  html body main #prayers .name {
+    font-size:clamp(19px,1.7vw,28px)!important;
+    line-height:1.2!important;
+    margin:0!important;
+  }
+
+  html body main #prayers .time {
+    font-size:clamp(30px,2.8vw,44px)!important;
+    line-height:1.1!important;
+    margin:8px 0 0!important;
+  }
+
+  html body main .next {
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:12px!important;
+    width:min(100%,1000px)!important;
+    max-width:1000px!important;
+    min-height:0!important;
+    padding:6px 12px!important;
+    margin:0 auto!important;
+    box-sizing:border-box!important;
+  }
+
+  html body main .next > div,
+  html body main .next strong,
+  html body main .next #count {
+    display:inline!important;
+    white-space:nowrap!important;
+    line-height:1.1!important;
+    margin:0!important;
+  }
+
+  html body main .next > div {
+    font-size:clamp(14px,1.3vw,19px)!important;
+  }
+
+  html body main .next strong {
+    font-size:clamp(21px,2.4vw,32px)!important;
+  }
+
+  html body main .next #count {
+    font-size:clamp(14px,1.5vw,20px)!important;
+  }
+
+  html body main section[data-display-slot="status"] {
+    display:none!important;
+  }
+}
+
+</style>
+<style id="salat-moderne">
+/* SALAT_MODERNE : ecran mosquee */
+html body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;font-variant-numeric:tabular-nums}
+html body main{height:calc(100dvh / var(--font-scale,1))!important;max-height:calc(100dvh / var(--font-scale,1))!important}
+html body main #fullscreenBtn{position:fixed!important;right:12px!important;top:12px!important;opacity:.25;border-radius:99px!important}
+html body main #fullscreenBtn:hover,html body main #fullscreenBtn:focus{opacity:1}
+html body main section[data-display-slot="header"] h1{font-weight:500!important;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(18px,2vw,30px)!important}
+html[dir="rtl"] body main section[data-display-slot="header"] h1{letter-spacing:0}
+html body main .dates div{border:0!important;background:rgba(255,255,255,.08);border-radius:99px!important;padding:6px 18px!important}
+html body main #clock{font-weight:200!important;letter-spacing:-.02em}
+html body main .next{background:linear-gradient(135deg,var(--next-card-bg,#d3b76d),#f0dca6)!important;border:0!important;border-radius:24px!important;box-shadow:0 12px 40px rgba(0,0,0,.35);color:#17251c}
+html body main #prayers .prayer{border:1px solid rgba(255,255,255,.14)!important;border-radius:24px!important;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04))!important;backdrop-filter:blur(10px)}
+html body main #prayers .prayer.active{background:var(--accent-color)!important;box-shadow:0 0 0 3px #fff5d6,0 0 40px rgba(211,183,109,.45);color:#17251c!important}
+html body main #prayers .name{font-weight:500!important;text-transform:uppercase;letter-spacing:.12em;opacity:.85}
+html[dir="rtl"] body main #prayers .name{letter-spacing:0}
+html body main #prayers .time{font-weight:700!important}
+@media (orientation:landscape) and (min-width:900px){
+ html body main{padding:2.5vh 3vw!important;gap:1.8vh!important;grid-template-rows:auto auto auto auto minmax(0,1fr) auto!important}
+ html body main #clock{font-size:clamp(70px,17vh,200px)!important}
+ html body main .next{display:flex!important;justify-content:center;align-items:baseline;gap:28px;width:auto!important;max-width:none!important;justify-self:center;padding:1.6vh 48px!important}
+ html body main .next strong{display:inline!important;font-size:clamp(30px,6vh,70px)!important}
+ html body main .next #nexttime,html body main .next #count{font-size:clamp(20px,3.4vh,40px)!important}
+ html body main #prayers{gap:1vw!important}
+ html body main #prayers .name{font-size:clamp(16px,1.6vw,30px)!important}
+ html body main #prayers .time{font-size:clamp(34px,4.2vw,84px)!important;margin-top:1.5vh!important}
+}
+@media (orientation:portrait) and (min-width:601px){
+ html body main{display:flex!important;flex-direction:column!important;padding:3vh 5vw!important;gap:1.6vh!important}
+ html body main #clock{font-size:21vw!important;line-height:1!important}
+ html body main .next{width:100%!important;padding:2vh!important}
+ html body main .next strong{display:block!important;font-size:9vw!important}
+ html body main section[data-display-slot="prayers"]{flex:1!important;min-height:0;display:flex!important;flex-direction:column}
+ html body main #prayers{flex:1;display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:1fr;gap:1vh!important;min-height:0}
+ html body main #prayers .prayer{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;padding:0 6vw!important;min-height:0!important}
+ html body main #prayers .name{font-size:4.5vw!important}
+ html body main #prayers .time{font-size:7.5vw!important;margin:0!important}
+}
+@media (orientation:portrait) and (min-width:601px){html body main .next #nexttime{font-size:5vw!important;font-weight:700}html body main .next #count{font-size:3.4vw!important}}
+html body main #prayers{padding:4px!important}
+
+/* Phase3 display balance */
+html body main #clock{font-size:clamp(40px,9vh,110px)!important}
+html body main .next strong{font-size:clamp(36px,8vh,90px)!important}
+html body main .next #nexttime{font-size:clamp(28px,5vh,60px)!important;font-weight:700}
+html body main .next #count{font-size:clamp(22px,4vh,48px)!important}
+html body main #prayers .prayer{backdrop-filter:none!important}
+html body main #prayers .prayer.past{opacity:.45}
+html body main #prayers .prayer.sunrise-card{transform:scale(.92);opacity:.8}
+html body main #prayers .prayer .iqama{font-size:clamp(15px,2.2vh,26px);font-weight:700;color:var(--accent-color,#d3b76d);margin-top:.6vh;white-space:nowrap}
+html body main #prayers .prayer.active .iqama{color:#17251c}
+html body main #prayers .prayer{overflow:visible!important;min-height:0!important}
+html body main .next #nextiqama{font-size:clamp(18px,3vh,34px);font-weight:700}
+html body main #locationLine{font-size:clamp(20px,3.4vh,40px);font-weight:700;color:var(--title-color,#f3dfaa);text-align:center}
+html body main #jumuaLine{font-size:clamp(16px,2.6vh,30px);font-weight:600;text-align:center;opacity:.95}
+/* SE7ENX: the header lines, dates, clock and next-prayer bar keep their content
+   height (with min-height:0 the grid squeezed the header and the Jumu'ah line
+   ran over the dates); the prayer cards take the remaining height. The bar
+   fits its content and wraps instead of overflowing (body.landscape capped it
+   at 650px, so the label and the countdown ran outside it). */
+@media (orientation:landscape) and (min-width:900px){
+ html body main > section[data-display-slot="header"],
+ html body main > section[data-display-slot="dates"],
+ html body main > section[data-display-slot="clock"],
+ html body main > section[data-display-slot="next"]{min-height:max-content!important}
+ html body.landscape main .next{width:max-content!important;max-width:calc(100% - 24px)!important;flex-wrap:wrap!important;row-gap:2px!important}
+}
+</style>
+</head>
+<body>
+<main>
+<button id="fullscreenBtn" type="button">Plein écran</button>
+
+<section data-display-slot="header">
+<h1>Horaires de prière</h1>
+<div id="locationLine"></div>
+<div id="jumuaLine"></div>
+</section>
+<section class="dates" data-display-slot="dates"><div id="greg">--</div><div id="hijri" dir="auto">--</div></section>
+<section data-display-slot="clock"><div id="clock">--:--:--</div></section>
+<section class="next" data-display-slot="next">
+<div>PROCHAINE PRIÈRE</div>
+<strong id="next">--</strong>
+<div id="nexttime">--:--</div><div id="nextiqama"></div>
+<div id="count">--</div>
+</section>
+<section data-display-slot="prayers">
+<div class="prayers-heading">
+<h2>Horaires d'aujourd'hui</h2>
+<div id="mosque">Chargement…</div>
+</div>
+<div id="prayers"></div>
+</section>
+<section data-display-slot="status"><div id="status">Chargement des horaires…</div></section>
+</main>
+<script>
+// CODA_DYNAMIC_DISPLAY_V1
+let data=null,target=null,nextKey=null,settings=null;
+const $=id=>document.getElementById(id);
+
+const DEFAULTS={
+ language:"fr",orientation:"landscape",backgroundMode:"photo",
+ backgroundColor:"#020805",overlayColor:"#00230f",overlayOpacity:70,
+ textColor:"#ffffff",titleColor:"#f3dfaa",accentColor:"#d3b76d",
+ cardColor:"#ffffff",prayerCardColor:"#ffffff",nextCardColor:"#d3b76d",cardOpacity:12,fontScale:100,
+ layoutOrder:["header","dates","clock","next","prayers","status"],
+ showClock:true,showGregorian:true,showHijri:true,
+ showNextPrayer:true,showCountdown:true,showSunrise:true,
+ showStatus:false,showFullscreenButton:true
+};
+
+const WORDS={
+ fr:{title:"Horaires de prière",nextTitle:"PROCHAINE PRIÈRE",today:"Horaires d'aujourd'hui",
+  count:"Dans",none:"Aucune",status:"Horaires actualisés",error:"Erreur horaires",
+  loading:"Chargement…",loadingTimes:"Chargement des horaires…",iqama:"Iqama ",jumua:"Jumua",
+  jumuaLine:"Jumua ",fullscreen:"Plein écran",mosque:"Mosquée"},
+ en:{title:"Prayer times",nextTitle:"NEXT PRAYER",today:"Today's prayer times",
+  count:"In",none:"None",status:"Times updated",error:"Prayer times error",
+  loading:"Loading…",loadingTimes:"Loading prayer times…",iqama:"Iqama ",jumua:"Jumu'ah",
+  jumuaLine:"Jumu'ah ",fullscreen:"Fullscreen",mosque:"Mosque"},
+ ar:{title:"مواقيت الصلاة",nextTitle:"الصلاة القادمة",today:"مواقيت صلاة اليوم",
+  count:"بعد",none:"لا يوجد",status:"تم تحديث المواقيت",error:"خطأ في مواقيت الصلاة",
+  loading:"جارٍ التحميل…",loadingTimes:"جارٍ تحميل المواقيت…",iqama:"الإقامة ",jumua:"الجمعة",
+  jumuaLine:"صلاة الجمعة ",fullscreen:"ملء الشاشة",mosque:"المسجد"},
+ tzm:{title:"ⵜⵉⵙⵎⵉⵍⵜ ⵏ ⵜⵥⵍⵍⵉⵜ",nextTitle:"ⵜⵥⵍⵍⵉⵜ ⵜⵓⵙⵔⵉⵎⵜ",
+  today:"ⵜⵉⵙⵎⵉⵍⵜ ⵏ ⵡⴰⵙⵙⴰ",count:"ⴷⴰⵜ",none:"ⵓⵍⴰⵛ",
+  status:"ⵜⵜⵓⵙⵎⴰⵢⵏⵜ ⵜⵉⵙⵎⵉⵍⵉⵏ",error:"ⴰⵣⴳⵍ ⵏ ⵜⵉⵙⵎⵉⵍⵉⵏ",
+  loading:"…",loadingTimes:"…",iqama:"Iqama ",jumua:"Jumua",jumuaLine:"Jumua ",
+  fullscreen:"ⴰⵙⴽⵍ ⴰⴽⵯ",mosque:"ⵜⴰⵎⵣⴳⵉⴷⴰ"}
+};
+
+const PRAYER_NAMES={
+ fr:{fajr:"Fajr",sunrise:"Chourouk",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"},
+ en:{fajr:"Fajr",sunrise:"Sunrise",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"},
+ ar:{fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"},
+ tzm:{fajr:"ⵜⴰⴼⴰⵊⵊⵉⵜ",sunrise:"ⵜⴰⴼⵓⴽⵜ",dhuhr:"ⵜⵉⵣⵉ ⵏ ⵓⵣⴰⵍ",
+ asr:"ⵜⵉⵣⵉ ⵏ ⵜⵎⴷⴷⵉⵜ",maghrib:"ⵜⵉⵣⵉ ⵏ ⵜⵎⴳⵔⵉⵜ",isha:"ⵜⵉⵍⵍⵉⵜ"}
+};
+
+// Language of this screen: ?lang=fr|en|ar|tzm in the screen's address (works on
+// every installation), else the display settings (stage console), else French.
+const URL_LANG=(()=>{try{const l=new URLSearchParams(location.search).get("lang");return WORDS[l]?l:null;}catch(_){return null;}})();
+function lang(){return URL_LANG || (WORDS[settings?.language] ? settings.language : "fr");}
+// Latin digits and standard month names in Arabic, as in the console and Home.
+function locale(){return lang()==="ar"?"ar-u-nu-latn":lang()==="en"?"en-GB":"fr-FR";}
+// The Hijri date (Umm al-Qura) in the language of the screen.
+function hijriLocale(){return lang()==="ar"?"ar-SA-u-ca-islamic-umalqura-nu-latn":lang()==="en"?"en-GB-u-ca-islamic-umalqura":"fr-FR-u-ca-islamic-umalqura";}
+// Texts and direction only (colours and layout stay as they are until settings load).
+function applyLanguage(){
+ const root=document.documentElement;
+ root.lang=lang();
+ root.dir=lang()==="ar"?"rtl":"ltr";
+ document.querySelector("h1").textContent=words().title;
+ document.querySelector(".next > div").textContent=words().nextTitle;
+ document.querySelector("h2").textContent=words().today;
+ $("fullscreenBtn").textContent=words().fullscreen;
+ if(!data){ $("mosque").textContent=words().loading; $("status").textContent=words().loadingTimes; }
+}
+function words(){return WORDS[lang()];}
+function zone(){return data?.tz||"Europe/Paris";}
+
+function applyLayoutOrder(){
+ const main=document.querySelector("main");
+ const order=settings?.layoutOrder||["header","dates","clock","next","prayers","status"];
+ order.forEach(key=>{
+  const node=main.querySelector('[data-display-slot="'+key+'"]');
+  if(node)main.appendChild(node);
+ });
+}
+
+function applySettings(v){
+ settings={...DEFAULTS,...(v||{})};
+ const root=document.documentElement;
+ const b=document.body;
+ const rgb=h=>{
+  const x=/^#[0-9a-fA-F]{6}$/.test(h||"")?h:"#000000";
+  return [1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).join(",");
+ };
+ root.style.setProperty("--bg-color",settings.backgroundColor);
+ root.style.setProperty("--overlay-rgba",
+  `rgba(${rgb(settings.overlayColor)},${settings.overlayOpacity/100})`);
+ const bgImage = settings.backgroundMode==="custom" && settings.backgroundImageFile
+  ? 'url("/api/display-background")'
+  : settings.backgroundMode==="photo"
+    ? 'url("/backdrop.svg")' : "none";
+ root.style.setProperty("--bg-image",bgImage);
+ root.style.setProperty("--background-position",settings.backgroundPosition||"center");
+ root.style.setProperty("--text-color",settings.textColor);
+ root.style.setProperty("--title-color",settings.titleColor);
+ root.style.setProperty("--accent-color",settings.accentColor);
+ root.style.setProperty("--card-bg",
+  `rgba(${rgb(settings.cardColor)},${settings.cardOpacity/100})`);
+ root.style.setProperty("--prayer-card-bg",
+  `rgba(${rgb(settings.prayerCardColor||settings.cardColor)},${settings.cardOpacity/100})`);
+ root.style.setProperty("--next-card-bg",settings.nextCardColor||settings.accentColor);
+ root.style.setProperty("--font-scale",String(settings.fontScale/100));
+ root.style.setProperty("--border-color",settings.borderColor||"#ffffff");
+ root.style.setProperty("--border-width",String(settings.borderWidth??1)+"px");
+ root.style.setProperty("--display-spacing",String(settings.spacing??12)+"px");
+ root.style.setProperty("--card-scale",String((settings.cardScale??100)/100));
+ b.classList.toggle("android-tv",!!settings.androidTvMode);
+
+ b.classList.remove("portrait","landscape");
+ const portrait=settings.orientation==="portrait" ||
+  (settings.orientation==="auto" && matchMedia("(orientation: portrait)").matches);
+ b.classList.add(portrait?"portrait":"landscape");
+
+ $("fullscreenBtn").style.display=settings.showFullscreenButton?"block":"none";
+ $("clock").style.display=settings.showClock?"block":"none";
+ $("greg").style.display=settings.showGregorian?"block":"none";
+ $("hijri").style.display=settings.showHijri?"block":"none";
+ $("next").closest(".next").style.display=settings.showNextPrayer?"block":"none";
+ $("count").style.display=settings.showCountdown?"block":"none";
+ $("status").style.display=settings.showStatus?"block":"none";
+
+ applyLanguage();
+ applyLayoutOrder();
+ if(data){ renderPrayers(); renderHeader(); }
+}
+
+function todayKey(){
+ const p=new Intl.DateTimeFormat("en-CA",{timeZone:zone(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const o=Object.fromEntries(p.map(x=>[x.type,x.value]));
+ return o.year+"-"+o.month+"-"+o.day;
+}
+
+function formatCountdownArabic(ms){
+ const totalMin=Math.max(0,Math.round(ms/60000));
+ if(totalMin<1)return "بعد أقل من دقيقة";
+ const h=Math.floor(totalMin/60),m=totalMin%60;
+ // Arabic counting: 3-10 take the plural, 11 and more the singular.
+ const minWord=m===1?"دقيقة":m===2?"دقيقتين":m<=10?m+" دقائق":m+" دقيقة";
+ if(h===0)return "بعد "+minWord;
+ const hourWord=h===1?"ساعة":h===2?"ساعتين":h<=10?h+" ساعات":h+" ساعة";
+ return m===0?"بعد "+hourWord:"بعد "+hourWord+" و"+minWord;
+}
+function clock(){
+ if(!data)return;
+ const now=new Date(),z=zone();
+ $("clock").textContent=new Intl.DateTimeFormat(locale(),{
+  timeZone:z,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+ }).format(now);
+ $("greg").textContent=new Intl.DateTimeFormat(locale(),{timeZone:z,dateStyle:"full"}).format(now);
+ const corr=Math.max(-2,Math.min(2,Number(settings?.hijriCorrection||data?.phase3?.hijriCorrection||0)));
+ $("hijri").textContent=new Intl.DateTimeFormat(hijriLocale(),{
+  timeZone:z,dateStyle:"full"
+ }).format(new Date(now.getTime()+corr*864e5));
+ if(target){
+  const n=Math.max(0,Math.floor((target-now)/1000));
+  // "In 10 min" under an hour, "In 2 h 05 min" otherwise (Arabic: formatCountdownArabic)
+  const hh=Math.floor(n/3600),mm=Math.floor(n%3600/60);
+  $("count").textContent=lang()==="ar"?formatCountdownArabic(n*1000):
+   words().count+" "+(hh?hh+" h "+String(mm).padStart(2,"0"):mm)+" min";
+ }
+}
+
+function renderPrayers(){
+ if(!data)return;
+ const days=data.days||[];
+ const day=days.find(x=>x.day===todayKey())||days[0];
+ if(!day?.prayers)return;
+ $("prayers").innerHTML="";
+ const prayerGrid=$("prayers");
+ prayerGrid.style.setProperty("gap","4px","important");
+ prayerGrid.style.setProperty("column-gap","4px","important");
+ prayerGrid.style.setProperty("row-gap","4px","important");
+ prayerGrid.style.setProperty("grid-column-gap","4px","important");
+ prayerGrid.style.setProperty("grid-row-gap","4px","important");
+ prayerGrid.style.setProperty("margin","0","important");
+ day.prayers.filter(p=>(settings||DEFAULTS).showSunrise || p.key!=="sunrise").forEach(p=>{
+  const el=document.createElement("div");
+  el.className="prayer"+(p.key==="sunrise"?" sunrise-card":"")+((p.iso&&new Date(p.iso)<new Date())?" past":"");el.dataset.key=p.key;
+  const a=document.createElement("div");a.className="name";
+  a.textContent=(p.jumua?words().jumua:(PRAYER_NAMES[lang()]?.[p.key]||p.label))+(p.key==="sunrise"&&lang()==="ar"?" · نهاية وقت الفجر":"");
+  const b=document.createElement("div");b.className="time";b.textContent=p.time;
+  el.append(a,b);
+  if(p.iqama){const iq=document.createElement("div");iq.className="iqama";iq.textContent=words().iqama+p.iqama.time;el.append(iq);}
+  $("prayers").append(el);
+ });
+ document.querySelectorAll(".prayer").forEach(e=>
+  e.classList.toggle("active",e.dataset.key===nextKey));
+}
+
+// Mosque/city line and Jumu'ah line. The server's label falls back to a French
+// word when neither a mosque nor a city is known: the screen language is used then.
+function renderHeader(){
+ if(!data)return;
+ const known=data.mosque||data.city;
+ const label=known?(data.locationLabel||[data.mosque,data.city].filter(Boolean).join(" — ")):words().mosque;
+ $("mosque").textContent=label;
+ $("locationLine").textContent=label;
+ let day="";
+ if(data.jumua&&data.jumua.day){
+  try{day=" · "+new Intl.DateTimeFormat(locale(),{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(data.jumua.day+"T12:00:00Z"));}
+  catch(_){day=" · "+data.jumua.day;}
+ }
+ $("jumuaLine").textContent=data.jumua&&data.jumua.time?(words().jumuaLine+data.jumua.time+day):"";
+}
+
+let previewMode=false;
+window.addEventListener("message",event=>{
+ const trustedOrigin=location.protocol+"//"+location.hostname+":3001";
+ if(event.origin!==trustedOrigin)return;
+ if(event.data?.type==="coda-display-preview" && event.data.settings){
+  previewMode=true;
+  applySettings(event.data.settings);
+ }
+ if(event.data?.type==="coda-display-preview-clear"){
+  previewMode=false;
+  loadSettings();
+ }
+});
+
+// Display settings exist on a stage server only; a production server answers
+// 403 "stage_only". The screen then keeps the defaults (before this fix it
+// rendered no prayer at all: settings stayed null) and stops asking.
+let settingsUnavailable=false;
+async function loadSettings(){
+ if(previewMode||settingsUnavailable)return;
+ try{
+  const r=await fetch("/api/display-settings",{cache:"no-store"});
+  if(r.status===403){
+   const v=await r.json().catch(()=>({}));
+   if(v.code==="stage_only") settingsUnavailable=true;
+   throw Error("HTTP 403");
+  }
+  if(!r.ok)throw Error("HTTP "+r.status);
+  const v=await r.json();
+  if(v.error)throw Error(v.error);
+  applySettings(v);
+ }catch(e){
+  console.warn("Display settings:",e.message);
+  if(!settings) applySettings({});
+ }
+}
+
+async function load(){
+ try{
+  const r=await fetch("/api/display",{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  data=await r.json();
+  if(data.error)throw Error(data.error);
+  renderHeader();
+  const days=data.days||[];
+  const choices=[];
+  days.forEach(d=>(d.prayers||[]).forEach(p=>{
+   if(p.key!=="sunrise"&&p.iso&&new Date(p.iso)>new Date())
+    choices.push({p,t:new Date(p.iso)});
+  }));
+  choices.sort((a,b)=>a.t-b.t);
+  const n=choices[0];target=n?.t||null;nextKey=n?.p.key||null;
+  $("next").textContent=n?(PRAYER_NAMES[lang()]?.[n.p.key]||n.p.label):words().none;
+  $("nexttime").textContent=n?.p.time||"--:--";
+  $("nextiqama").textContent=n?.p.iqama?(words().iqama+n.p.iqama.time):"";
+  renderPrayers();
+  $("status").textContent=words().status+" · "+zone();
+  clock();
+ }catch(e){$("status").textContent=words().error+" : "+e.message;}
+}
+
+$("fullscreenBtn").addEventListener("click",()=>{
+ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+ else document.exitFullscreen?.();
+});
+
+applyLanguage();
+loadSettings().then(load);
+setInterval(clock,1000);
+setInterval(load,60000);
+setInterval(loadSettings,5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "entity": {
+    "sensor": {
+      "next_prayer": { "default": "mdi:mosque" },
+      "next_adhan": { "default": "mdi:bullhorn-outline" },
+      "next_iqama": { "default": "mdi:account-group-outline" },
+      "prayer_fajr": { "default": "mdi:weather-sunset-up" },
+      "prayer_sunrise": { "default": "mdi:white-balance-sunny" },
+      "prayer_dhuhr": { "default": "mdi:weather-sunny" },
+      "prayer_asr": { "default": "mdi:weather-partly-cloudy" },
+      "prayer_maghrib": { "default": "mdi:weather-sunset-down" },
+      "prayer_isha": { "default": "mdi:weather-night" },
+      "iqama_fajr": { "default": "mdi:account-clock-outline" },
+      "iqama_dhuhr": { "default": "mdi:account-clock-outline" },
+      "iqama_asr": { "default": "mdi:account-clock-outline" },
+      "iqama_maghrib": { "default": "mdi:account-clock-outline" },
+      "iqama_isha": { "default": "mdi:account-clock-outline" },
+      "mqtt_state": { "default": "mdi:lan-connect", "state": { "disabled": "mdi:lan-disconnect" } },
+      "hijri_date": { "default": "mdi:calendar-star" },
+      "notices_open": { "default": "mdi:bell-ring-outline" },
+      "notices_missed": { "default": "mdi:bell-alert-outline" },
+      "building_alarms": { "default": "mdi:alert-outline" }
+    },
+    "binary_sensor": {
+      "notice_awaiting": { "default": "mdi:bell-check-outline", "state": { "on": "mdi:bell-ring" } },
+      "jumua_today": { "default": "mdi:mosque" },
+      "ramadan": { "default": "mdi:moon-waning-crescent" },
+      "simulation_mode": { "default": "mdi:test-tube" }
+    }
+  }
+}

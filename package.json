@@ -1,0 +1,22 @@
+{
+  "name": "se7enx",
+  "version": "1.2.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "adhan": "4.4.3",
+    "express": "^4.22.3",
+    "knxultimate": "6.4.4",
+    "mqtt": "5.10.3",
+    "tz-lookup": "^6.1.25"
+  },
+  "description": "SE7ENX — Intelligent Prayer & Mosque Management (prayer engine, MQTT/KNX outputs, audio receivers, mosque display)",
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "Abdelkhalek Mammeri",
+  "license": "Apache-2.0"
+}

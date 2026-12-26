@@ -1,0 +1,24 @@
+acknowledge_notice:
+  fields:
+    notice_id:
+      required: true
+      example: "pn-2026-12-25-maghrib-adhan"
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: se7enx
+mark_notice_read:
+  fields:
+    notice_id:
+      required: true
+      example: "mn-0123456789abcdef0123"
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: se7enx

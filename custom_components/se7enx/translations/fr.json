@@ -1,0 +1,235 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à SE7ENX",
+        "description": "Saisissez l'adresse de votre serveur SE7ENX et un jeton d'API. Un administrateur SE7ENX crée le jeton dans le tableau de bord de la mosquée : Administration → Comptes et rôles → Nouveau jeton API, sur le compte dont Home Assistant doit utiliser le rôle (observateur pour les données du bâtiment en lecture seule, muezzin ou imam pour traiter leurs avis).",
+        "data": {
+          "url": "Adresse du serveur",
+          "token": "Jeton d'API",
+          "verify_ssl": "Vérifier le certificat TLS"
+        },
+        "data_description": {
+          "url": "Par exemple http://se7enx.local:3000 ou https://se7enx.example.org",
+          "token": "Commence par sx_. Il est enregistré dans Home Assistant et n'est plus affiché."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nouveau jeton d'API requis",
+        "description": "SE7ENX a refusé le jeton d'API de {name} (révoqué, expiré ou compte désactivé). Créez un nouveau jeton dans SE7ENX et saisissez-le ici.",
+        "data": {
+          "token": "Nouveau jeton d'API"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Adresse invalide. Utilisez http(s)://hôte:port, sans identifiant ni paramètres.",
+      "invalid_token_format": "Les jetons d'API SE7ENX commencent par sx_.",
+      "invalid_auth": "Le jeton a été refusé. Vérifiez qu'il est complet et non révoqué.",
+      "insufficient_permissions": "Le rôle de ce compte ne permet pas de lire la vue d'ensemble SE7ENX.",
+      "cannot_connect": "Serveur injoignable. Vérifiez l'adresse, le port et le réseau.",
+      "not_se7enx": "Le serveur a répondu, mais ce n'est pas un serveur SE7ENX compatible (version 1.1 ou ultérieure requise).",
+      "unknown": "Erreur inattendue, consultez le journal de Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Ce serveur SE7ENX est déjà configuré. Son adresse a été mise à jour.",
+      "reauth_successful": "Le nouveau jeton fonctionne. SE7ENX est de nouveau connecté.",
+      "wrong_server": "Ce jeton appartient à une autre installation SE7ENX."
+    },
+    "create_entry": {
+      "default": "Connecté avec le rôle {role}."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options SE7ENX",
+        "data": {
+          "scan_interval": "Intervalle d'interrogation",
+          "allow_notice_actions": "Autoriser les actions sur les avis"
+        },
+        "data_description": {
+          "scan_interval": "Fréquence de lecture de SE7ENX par Home Assistant (10 à 300 s).",
+          "allow_notice_actions": "Permet aux automatisations d'accuser réception ou de marquer des avis comme lus, au nom du compte SE7ENX du jeton. Désactivé par défaut. Rien d'autre ne peut être commandé depuis Home Assistant."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_prayer": {
+        "name": "Prochaine prière",
+        "state": {
+          "fajr": "Fajr",
+          "dhuhr": "Dhuhr",
+          "jumua": "Jumua",
+          "asr": "Asr",
+          "maghrib": "Maghrib",
+          "isha": "Isha"
+        }
+      },
+      "next_adhan": {
+        "name": "Prochain adhan"
+      },
+      "next_iqama": {
+        "name": "Prochaine iqama"
+      },
+      "prayer_fajr": {
+        "name": "Fajr"
+      },
+      "prayer_sunrise": {
+        "name": "Chourouk"
+      },
+      "prayer_dhuhr": {
+        "name": "Dhuhr"
+      },
+      "prayer_asr": {
+        "name": "Asr"
+      },
+      "prayer_maghrib": {
+        "name": "Maghrib"
+      },
+      "prayer_isha": {
+        "name": "Isha"
+      },
+      "iqama_fajr": {
+        "name": "Iqama Fajr"
+      },
+      "iqama_dhuhr": {
+        "name": "Iqama Dhuhr"
+      },
+      "iqama_asr": {
+        "name": "Iqama Asr"
+      },
+      "iqama_maghrib": {
+        "name": "Iqama Maghrib"
+      },
+      "iqama_isha": {
+        "name": "Iqama Isha"
+      },
+      "mqtt_state": {
+        "name": "État MQTT",
+        "state": {
+          "connected": "Connecté",
+          "disconnected": "Déconnecté",
+          "disabled": "Désactivé"
+        }
+      },
+      "hijri_date": {
+        "name": "Date de l'Hégire"
+      },
+      "notices_open": {
+        "name": "Avis en attente d'accusé de réception"
+      },
+      "notices_missed": {
+        "name": "Avis non accusés à temps"
+      },
+      "building_power": {
+        "name": "Puissance actuelle"
+      },
+      "building_energy_today": {
+        "name": "Énergie aujourd'hui"
+      },
+      "building_alarms": {
+        "name": "Alarmes du bâtiment"
+      },
+      "zone_hall_temperature": {
+        "name": "Température salle de prière"
+      },
+      "zone_women_temperature": {
+        "name": "Température salle des femmes"
+      },
+      "zone_ablution_temperature": {
+        "name": "Température salle d'ablutions"
+      },
+      "zone_courtyard_temperature": {
+        "name": "Température de la cour"
+      },
+      "zone_minaret_temperature": {
+        "name": "Température du minaret"
+      },
+      "zone_temperature": {
+        "name": "Température {zone}"
+      }
+    },
+    "binary_sensor": {
+      "notice_awaiting": {
+        "name": "Avis à accuser"
+      },
+      "jumua_today": {
+        "name": "Jumua aujourd'hui"
+      },
+      "ramadan": {
+        "name": "Ramadan"
+      },
+      "simulation_mode": {
+        "name": "Mode simulation"
+      },
+      "mqtt_connected": {
+        "name": "Broker MQTT"
+      },
+      "prayer_time_fallback": {
+        "name": "Horaires calculés utilisés"
+      },
+      "building_alarm": {
+        "name": "Alarme du bâtiment"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "Aucun serveur SE7ENX connecté ne correspond à cette demande."
+    },
+    "entry_required": {
+      "message": "Plusieurs serveurs SE7ENX sont configurés : choisissez-en un avec config_entry_id."
+    },
+    "actions_disabled": {
+      "message": "Les actions sur les avis sont désactivées. Activez-les dans les options de l'intégration SE7ENX."
+    },
+    "role_not_allowed": {
+      "message": "Le rôle SE7ENX de ce jeton n'a pas la permission {permission}."
+    },
+    "notice_not_found": {
+      "message": "Cet avis n'existe pas sur le serveur SE7ENX."
+    },
+    "server_refused": {
+      "message": "SE7ENX a refusé l'action ({code}). L'avis est peut-être adressé à un autre rôle."
+    },
+    "auth_failed": {
+      "message": "SE7ENX a refusé le jeton d'API. Ré-authentifiez l'intégration."
+    },
+    "cannot_connect": {
+      "message": "Le serveur SE7ENX est injoignable."
+    }
+  },
+  "services": {
+    "acknowledge_notice": {
+      "name": "Accuser réception d'un avis",
+      "description": "Accuse réception d'un avis SE7ENX au nom du compte du jeton d'API. Nécessite l'activation des actions sur les avis et la permission notifications:ack.",
+      "fields": {
+        "notice_id": {
+          "name": "Avis",
+          "description": "Identifiant de l'avis (attribut notices du capteur des avis en attente)."
+        },
+        "config_entry_id": {
+          "name": "Serveur SE7ENX",
+          "description": "Nécessaire uniquement si plusieurs serveurs SE7ENX sont configurés."
+        }
+      }
+    },
+    "mark_notice_read": {
+      "name": "Marquer un avis comme lu",
+      "description": "Marque un avis SE7ENX comme lu par le compte du jeton d'API. Nécessite l'activation des actions sur les avis.",
+      "fields": {
+        "notice_id": {
+          "name": "Avis",
+          "description": "Identifiant de l'avis (attribut notices du capteur des avis en attente)."
+        },
+        "config_entry_id": {
+          "name": "Serveur SE7ENX",
+          "description": "Nécessaire uniquement si plusieurs serveurs SE7ENX sont configurés."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "الاتصال بـ SE7ENX",
+        "description": "أدخل عنوان خادم SE7ENX ورمز API. ينشئ مسؤول SE7ENX الرمز في لوحة المسجد: الإدارة ← الحسابات والأدوار ← رمز API جديد، على الحساب الذي سيستخدم Home Assistant دوره (مشاهد لبيانات المبنى للقراءة فقط، أو مؤذن أو إمام لمعالجة تنبيهاتهم).",
+        "data": {
+          "url": "عنوان الخادم",
+          "token": "رمز API",
+          "verify_ssl": "التحقق من شهادة TLS"
+        },
+        "data_description": {
+          "url": "مثال: http://se7enx.local:3000 أو https://se7enx.example.org",
+          "token": "يبدأ بـ sx_. يُحفظ في Home Assistant ولا يُعرض مرة أخرى."
+        }
+      },
+      "reauth_confirm": {
+        "title": "مطلوب رمز API جديد",
+        "description": "رفض SE7ENX رمز API الخاص بـ {name} (أُلغي أو انتهت صلاحيته أو عُطّل الحساب). أنشئ رمزًا جديدًا في SE7ENX وأدخله هنا.",
+        "data": {
+          "token": "رمز API الجديد"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "عنوان غير صالح. استخدم http(s)://host:port دون اسم مستخدم أو معاملات.",
+      "invalid_token_format": "تبدأ رموز API الخاصة بـ SE7ENX بـ sx_.",
+      "invalid_auth": "تم رفض الرمز. تحقق من أنه كامل وغير ملغى.",
+      "insufficient_permissions": "دور هذا الحساب لا يسمح بقراءة النظرة العامة في SE7ENX.",
+      "cannot_connect": "تعذر الوصول إلى الخادم. تحقق من العنوان والمنفذ والشبكة.",
+      "not_se7enx": "استجاب الخادم، لكنه ليس خادم SE7ENX متوافقًا (يتطلب الإصدار 1.1 أو أحدث).",
+      "unknown": "خطأ غير متوقع، راجع سجل Home Assistant."
+    },
+    "abort": {
+      "already_configured": "خادم SE7ENX هذا مُعدّ مسبقًا. تم تحديث عنوانه.",
+      "reauth_successful": "الرمز الجديد يعمل. تمت إعادة الاتصال بـ SE7ENX.",
+      "wrong_server": "هذا الرمز يخص تثبيت SE7ENX آخر."
+    },
+    "create_entry": {
+      "default": "تم الاتصال بدور {role}."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "خيارات SE7ENX",
+        "data": {
+          "scan_interval": "فترة الاستطلاع",
+          "allow_notice_actions": "السماح بإجراءات التنبيهات"
+        },
+        "data_description": {
+          "scan_interval": "عدد مرات قراءة Home Assistant لـ SE7ENX (من 10 إلى 300 ثانية).",
+          "allow_notice_actions": "يتيح للأتمتة تأكيد استلام التنبيهات أو تعليمها كمقروءة باسم حساب SE7ENX صاحب الرمز. معطّل افتراضيًا. لا يمكن التحكم في أي شيء آخر من Home Assistant."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_prayer": {
+        "name": "الصلاة القادمة",
+        "state": {
+          "fajr": "الفجر",
+          "dhuhr": "الظهر",
+          "jumua": "صلاة الجمعة",
+          "asr": "العصر",
+          "maghrib": "المغرب",
+          "isha": "العشاء"
+        }
+      },
+      "next_adhan": {
+        "name": "الأذان القادم"
+      },
+      "next_iqama": {
+        "name": "الإقامة القادمة"
+      },
+      "prayer_fajr": {
+        "name": "الفجر"
+      },
+      "prayer_sunrise": {
+        "name": "الشروق"
+      },
+      "prayer_dhuhr": {
+        "name": "الظهر"
+      },
+      "prayer_asr": {
+        "name": "العصر"
+      },
+      "prayer_maghrib": {
+        "name": "المغرب"
+      },
+      "prayer_isha": {
+        "name": "العشاء"
+      },
+      "iqama_fajr": {
+        "name": "إقامة الفجر"
+      },
+      "iqama_dhuhr": {
+        "name": "إقامة الظهر"
+      },
+      "iqama_asr": {
+        "name": "إقامة العصر"
+      },
+      "iqama_maghrib": {
+        "name": "إقامة المغرب"
+      },
+      "iqama_isha": {
+        "name": "إقامة العشاء"
+      },
+      "mqtt_state": {
+        "name": "حالة MQTT",
+        "state": {
+          "connected": "متصل",
+          "disconnected": "غير متصل",
+          "disabled": "معطَّل"
+        }
+      },
+      "hijri_date": {
+        "name": "التاريخ الهجري"
+      },
+      "notices_open": {
+        "name": "تنبيهات بانتظار التأكيد"
+      },
+      "notices_missed": {
+        "name": "تنبيهات لم تُؤكَّد في الوقت المحدد"
+      },
+      "building_power": {
+        "name": "القدرة الآن"
+      },
+      "building_energy_today": {
+        "name": "الطاقة اليوم"
+      },
+      "building_alarms": {
+        "name": "إنذارات المبنى"
+      },
+      "zone_hall_temperature": {
+        "name": "حرارة قاعة الصلاة"
+      },
+      "zone_women_temperature": {
+        "name": "حرارة مصلى النساء"
+      },
+      "zone_ablution_temperature": {
+        "name": "حرارة الميضأة"
+      },
+      "zone_courtyard_temperature": {
+        "name": "حرارة الساحة"
+      },
+      "zone_minaret_temperature": {
+        "name": "حرارة المئذنة"
+      },
+      "zone_temperature": {
+        "name": "حرارة {zone}"
+      }
+    },
+    "binary_sensor": {
+      "notice_awaiting": {
+        "name": "تنبيه بانتظار التأكيد"
+      },
+      "jumua_today": {
+        "name": "صلاة الجمعة اليوم"
+      },
+      "ramadan": {
+        "name": "رمضان"
+      },
+      "simulation_mode": {
+        "name": "وضع المحاكاة"
+      },
+      "mqtt_connected": {
+        "name": "وسيط MQTT"
+      },
+      "prayer_time_fallback": {
+        "name": "استخدام المواقيت المحسوبة"
+      },
+      "building_alarm": {
+        "name": "إنذار المبنى"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "لا يوجد خادم SE7ENX متصل يطابق هذا الطلب."
+    },
+    "entry_required": {
+      "message": "تم إعداد عدة خوادم SE7ENX: اختر واحدًا عبر config_entry_id."
+    },
+    "actions_disabled": {
+      "message": "إجراءات التنبيهات معطّلة. فعّلها من خيارات تكامل SE7ENX."
+    },
+    "role_not_allowed": {
+      "message": "دور SE7ENX لهذا الرمز لا يملك الصلاحية {permission}."
+    },
+    "notice_not_found": {
+      "message": "هذا التنبيه غير موجود على خادم SE7ENX."
+    },
+    "server_refused": {
+      "message": "رفض SE7ENX الإجراء ({code}). قد يكون التنبيه موجّهًا إلى دور آخر."
+    },
+    "auth_failed": {
+      "message": "رفض SE7ENX رمز API. أعد مصادقة التكامل."
+    },
+    "cannot_connect": {
+      "message": "تعذر الوصول إلى خادم SE7ENX."
+    }
+  },
+  "services": {
+    "acknowledge_notice": {
+      "name": "تأكيد استلام تنبيه",
+      "description": "يؤكد استلام تنبيه SE7ENX باسم حساب رمز API. يتطلب تفعيل إجراءات التنبيهات وصلاحية notifications:ack.",
+      "fields": {
+        "notice_id": {
+          "name": "التنبيه",
+          "description": "معرّف التنبيه (السمة notices في مستشعر التنبيهات المفتوحة)."
+        },
+        "config_entry_id": {
+          "name": "خادم SE7ENX",
+          "description": "مطلوب فقط عند إعداد عدة خوادم SE7ENX."
+        }
+      }
+    },
+    "mark_notice_read": {
+      "name": "تعليم تنبيه كمقروء",
+      "description": "يعلّم تنبيه SE7ENX كمقروء باسم حساب رمز API. يتطلب تفعيل إجراءات التنبيهات.",
+      "fields": {
+        "notice_id": {
+          "name": "التنبيه",
+          "description": "معرّف التنبيه (السمة notices في مستشعر التنبيهات المفتوحة)."
+        },
+        "config_entry_id": {
+          "name": "خادم SE7ENX",
+          "description": "مطلوب فقط عند إعداد عدة خوادم SE7ENX."
+        }
+      }
+    }
+  }
+}

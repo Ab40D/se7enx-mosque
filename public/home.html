@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SE7ENX Home</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="home.css">
+<script src="/session-guard.js"></script>
+</head>
+<body>
+<div class="sx-toasts" id="toasts" aria-live="polite"></div>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div class="sx-shell hm-shell">
+  <header class="sx-header hm-header">
+    <div class="hm-brand">
+      <svg class="hm-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <rect width="64" height="64" rx="16" fill="currentColor" class="hm-logo-bg"/>
+        <path d="M32 9 L37 21.5 L51 21.5 L40 30 L44 44 L32 36 L20 44 L24 30 L13 21.5 L27 21.5 Z" fill="none" stroke="#C5A46D" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M25 57 V47 a7 7 0 0 1 14 0 V57" fill="none" stroke="#C5A46D" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div class="hm-brand-text">
+        <div class="sx-brand">SE7ENX <span class="hm-edition">Home</span></div>
+        <h1 class="hm-tagline" data-i18n="common.tagline"></h1>
+      </div>
+    </div>
+    <div class="sx-spacer"></div>
+    <div class="hm-controls">
+      <div class="sx-clock sx-numeric hm-clock" id="clock">--:--</div>
+      <select class="sx-select hm-lang" id="langSelect" aria-label="Language" data-i18n-aria="common.language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+      </select>
+      <button class="sx-btn sx-btn-square" id="themeBtn" type="button" title="Theme" aria-label="Theme" data-i18n-aria="login.theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+      </button>
+      <button class="sx-btn hm-setup" id="setupBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-i18n="dashboard.setup"></span>
+      </button>
+      <div class="hm-account" id="sxAccountSlot" hidden></div>
+    </div>
+  </header>
+
+  <div class="sx-grid sx-grid-dash hm-grid">
+    <div class="hm-main">
+      <!-- Next prayer hero -->
+      <section class="sx-hero hm-hero" aria-live="polite">
+        <div class="sx-hero-label" data-i18n="dashboard.nextPrayer"></div>
+        <div class="sx-hero-name" id="nextName">—</div>
+        <div class="sx-hero-time sx-numeric" id="nextTime">--:--</div>
+        <div class="sx-hero-count" aria-live="off"><span class="hm-count-label" data-i18n="dashboard.timeRemaining"></span><span class="sx-numeric" id="countdown">—</span></div>
+        <div class="hm-hero-iqama" id="nextIqama" hidden><span data-i18n="dashboard.iqama"></span><span class="sx-numeric" id="nextIqamaTime"></span></div>
+        <div class="sx-muted hm-hint" id="nextHint"></div>
+      </section>
+
+      <!-- Today schedule -->
+      <section class="sx-card hm-card">
+        <h2 class="sx-section-title hm-card-title" data-i18n="dashboard.todaySchedule"></h2>
+        <div class="sx-prayers" id="prayerStrip"></div>
+        <div class="sx-muted hm-note" id="fallbackNote" hidden data-i18n="dashboard.fallbackGeo"></div>
+      </section>
+
+      <!-- Audio -->
+      <section class="sx-card hm-card">
+        <h2 class="sx-section-title hm-card-title" data-i18n="audio.title"></h2>
+        <div class="hm-audio-fields">
+          <div class="sx-field">
+            <label for="audioDevice" data-i18n="audio.device"></label>
+            <select class="sx-select" id="audioDevice"></select>
+            <div class="sx-muted" id="audioDeviceNote"></div>
+          </div>
+          <div class="sx-field">
+            <label for="audioFile" data-i18n="audio.file"></label>
+            <select class="sx-select" id="audioFile"></select>
+          </div>
+        </div>
+        <div class="sx-field hm-volume">
+          <div class="hm-volume-head">
+            <label for="audioVolume" data-i18n="audio.volume"></label>
+            <span class="sx-range-value hm-volume-value" id="volValue">70</span>
+          </div>
+          <input class="sx-range" type="range" id="audioVolume" min="0" max="100" value="70">
+        </div>
+        <div class="sx-check hm-switch-row">
+          <label for="audioEnabled" data-i18n="audio.adhanEnabled"></label>
+          <input class="sx-switch" type="checkbox" role="switch" id="audioEnabled">
+        </div>
+        <div class="hm-actions">
+          <button class="sx-btn sx-btn-primary" id="audioTestBtn" type="button" data-i18n="audio.testAdhan"></button>
+          <button class="sx-btn" id="audioSaveBtn" type="button" data-i18n="common.save"></button>
+          <button class="sx-btn sx-btn-ghost" id="audioDiscoverBtn" type="button" data-i18n="audio.discover"></button>
+        </div>
+        <div class="sx-muted hm-note" id="audioStatus"></div>
+      </section>
+    </div>
+
+    <aside class="hm-side">
+      <!-- Location & method -->
+      <section class="sx-card hm-card hm-location">
+        <h2 class="sx-section-title hm-card-title" data-i18n="dashboard.location"></h2>
+        <div class="hm-city" id="locLine">—</div>
+        <div class="sx-muted hm-tz" id="tzLine">—</div>
+        <dl class="hm-facts">
+          <div><dt data-i18n="dashboard.method"></dt><dd id="methodLine">—</dd></div>
+          <div><dt data-i18n="dashboard.asrJuristic"></dt><dd id="madhabLine">—</dd></div>
+        </dl>
+      </section>
+
+      <!-- System health -->
+      <section class="sx-card hm-card">
+        <h2 class="sx-section-title hm-card-title" data-i18n="dashboard.systemHealth"></h2>
+        <div id="healthChips" class="sx-status-list"></div>
+      </section>
+
+      <!-- Notifications -->
+      <section class="sx-card hm-card">
+        <h2 class="sx-section-title hm-card-title" data-i18n="notify.title"></h2>
+        <div id="notifList"><div class="sx-muted" data-i18n="notify.empty"></div></div>
+      </section>
+
+      <!-- Updates -->
+      <section class="sx-card hm-card">
+        <h2 class="sx-section-title hm-card-title" data-i18n="dashboard.updates"></h2>
+        <div id="updateBody" class="sx-muted" data-i18n="common.loading"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="hm-footer sx-muted">
+    <span class="sx-numeric" id="versionLine"></span> · Created by Abdelkhalek Mammeri · SE7ENX Ecosystem
+  </footer>
+</div>
+
+<!-- ===================== SETUP WIZARD ===================== -->
+<div class="sx-overlay" id="wizard" hidden>
+  <div class="sx-modal sx-card" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+    <div class="sx-brand">SE7ENX HOME</div>
+    <h1 class="sx-title" id="wizardTitle" data-i18n="wizard.welcomeTitle" style="margin:4px 0 12px"></h1>
+    <div class="sx-stepper" id="stepper"></div>
+    <div id="wizardBody"></div>
+    <div class="sx-wizard-actions">
+      <button class="sx-btn" id="wizBack" type="button" data-i18n="common.back"></button>
+      <span class="sx-muted sx-numeric" id="wizStepLabel"></span>
+      <button class="sx-btn sx-btn-primary" id="wizNext" type="button" data-i18n="common.next"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ============ i18n (client) ============
+const DIRS = { en: 'ltr', ar: 'rtl', fr: 'ltr' };
+const CATALOGS = {};
+let LOCALE = localStorage.getItem('se7enx.lang') || 'en';
+function t(key, params) {
+  const lookup = (cat, k) => k.split('.').reduce((c, p) => (c && typeof c === 'object') ? c[p] : undefined, cat);
+  const raw = lookup(CATALOGS[LOCALE], key) ?? lookup(CATALOGS.en, key) ?? key;
+  if (!params) return raw;
+  return String(raw).replace(/\{(\w+)\}/g, (m, k) => params[k] !== undefined ? params[k] : m);
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); el.title = t(el.dataset.i18nAria); });
+}
+async function setLocale(l, persist) {
+  if (!CATALOGS[l]) CATALOGS[l] = await (await fetch('/locales/' + l + '.json')).json();
+  if (!CATALOGS.en) CATALOGS.en = l === 'en' ? CATALOGS[l] : await (await fetch('/locales/en.json')).json();
+  LOCALE = l;
+  localStorage.setItem('se7enx.lang', l);
+  document.documentElement.lang = l;
+  document.documentElement.dir = DIRS[l];
+  document.getElementById('langSelect').value = l;
+  applyI18n();
+  renderAll();
+  if (persist) api('/api/home/settings', { language: l }).catch(() => {});
+}
+
+// ============ API helpers ============
+async function api(url, body) {
+  const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' };
+  if (state.wizard.setupToken) opts.headers = { ...(opts.headers || {}), 'x-setup-token': state.wizard.setupToken };
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (data.code === 'setup_token_required') {
+      state.wizard.tokenRequired = true;
+      toast(t('wizard.setupTokenTitle') + ' — ' + t('wizard.setupTokenHelp'), 'error');
+      if (state.wizard.open) renderWizard();
+    }
+    const err = new Error(apiErrorText(r.status, data)); err.status = r.status; err.code = data.code;
+    throw err;
+  }
+  return data;
+}
+// Server messages are French: show a translation of the error code, the
+// server text only in French, otherwise a localized generic message.
+function apiErrorText(status, data) {
+  const ek = 'errors.' + data.code;
+  const coded = data.code ? t(ek, { min: 10, max: 256 }) : ek;
+  return status === 403 && data.code === 'forbidden' ? t('mosque.forbidden')
+    : data.code === 'demo_locked' ? t('state.demoLocked')
+    : data.code === 'csrf_rejected' ? t('state.csrf')
+    : data.code === 'audio_test_disabled' ? t('audio.testDisabled')
+    : coded !== ek ? coded
+    : status === 429 ? t('state.throttled')
+    : LOCALE === 'fr' && data.error ? data.error
+    : t('state.requestFailed', { status });
+}
+function toast(msg, kind) {
+  const el = document.createElement('div');
+  el.className = 'sx-toast ' + (kind === 'ok' ? 'is-ok' : kind === 'error' ? 'is-error' : '');
+  el.textContent = msg;
+  document.getElementById('toasts').append(el);
+  setTimeout(() => el.remove(), 6000);
+}
+
+// ============ state ============
+const state = {
+  home: null, health: null, planning: null, update: null, notifs: null,
+  devices: [], audioCfg: null, files: [], connections: null,
+  wizard: { open: false, step: 1, country: null, city: null, lat: null, lon: null,
+    method: 'UOIF', madhab: 'Shafi', notifyBefore: 10,
+    deviceId: null, volume: 70, fajrVolume: null, enabled: true, file: '',
+    setupToken: '', tokenRequired: false },
+};
+
+// ============ rendering ============
+const PRAYER_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+function prayerLabel(key) { return t('prayers.' + (key === 'sunrise' ? 'sunrise' : key)); }
+// Operational notifications: the server text is French; known types are
+// translated from their structured data, anything else keeps the server text.
+function notifText(n) {
+  const d = (n && n.data) || {};
+  const base = 'opsNotify.' + String(n.type || '');
+  const known = t(base + '.title') !== base + '.title';
+  const needsPrayer = /^(mqtt_offline|knx_offline|audio_failure|prayer_missed)$/.test(n.type);
+  const prayerOk = typeof d.prayer === 'string' && t('prayers.' + d.prayer) !== 'prayers.' + d.prayer;
+  const version = d.latestVersion || '';
+  if (!known || (needsPrayer && !prayerOk) || (n.type === 'update_available' && !version)) {
+    return { title: n.title || '', message: n.message || '' };
+  }
+  const params = { prayer: prayerOk ? prayerLabel(d.prayer) : '', time: d.time || '', version };
+  return { title: t(base + '.title', params), message: t(base + '.message', params) };
+}
+
+function fmtNotifTime(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  const tz = (state.health && state.health.timezone) || undefined;
+  const loc = LOCALE === 'ar' ? 'ar-u-nu-latn' : LOCALE;
+  try {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const sameDay = day.format(d) === day.format(new Date(serverNow()));
+    return new Intl.DateTimeFormat(loc, sameDay
+      ? { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }
+      : { timeZone: tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  } catch (_) { return iso.slice(11, 16); }
+}
+function paintVolume() {
+  const vol = document.getElementById('audioVolume');
+  vol.style.setProperty('--fill', (Number(vol.value) || 0) + '%');
+}
+// The server schedules the adhan, so the clock, countdown and schedule
+// highlighting follow the server's clock (from /health), not the device's.
+function serverNow() { return Date.now() + (state.clockOffset || 0); }
+function renderClock() {
+  const now = new Date(serverNow());
+  const tz = (state.health && state.health.timezone) || undefined;
+  try {
+    document.getElementById('clock').textContent =
+      new Intl.DateTimeFormat(LOCALE === 'ar' ? 'ar-u-nu-latn' : LOCALE, { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+  } catch (_) { /* tz issues never break the UI */ }
+}
+function fmtCountdown(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const nf = new Intl.NumberFormat(LOCALE === 'ar' ? 'ar-u-nu-latn' : LOCALE, { minimumIntegerDigits: 2, useGrouping: false });
+  return nf.format(h) + ':' + nf.format(m) + ':' + nf.format(sec);
+}
+function nextPrayerInfo() {
+  const now = serverNow();
+  const days = (state.planning && state.planning.days) || [];
+  for (const day of days) {
+    for (const p of day.prayers || []) {
+      const at = Date.parse(p.iso);
+      if (Number.isFinite(at) && at > now) return { ...p, at };
+    }
+  }
+  return null;
+}
+function renderDashboard() {
+  const next = nextPrayerInfo();
+  if (next) {
+    document.getElementById('nextName').textContent = prayerLabel(next.key === 'dhuhr' && next.jumua ? 'jumua' : next.key);
+    document.getElementById('nextTime').textContent = next.time;
+    document.getElementById('countdown').textContent = fmtCountdown(next.at - serverNow());
+    document.getElementById('nextHint').textContent =
+      t('dashboard.preparedFor', { name: (state.planning && (state.planning.locationLabel || state.planning.cityLabel)) || '' });
+  }
+  const nextIq = document.getElementById('nextIqama');
+  nextIq.hidden = !(next && next.iqama && next.iqama.time);
+  if (!nextIq.hidden) document.getElementById('nextIqamaTime').textContent = next.iqama.time;
+  const strip = document.getElementById('prayerStrip');
+  strip.replaceChildren();
+  const today = (state.planning && state.planning.days && state.planning.days[0]) || null;
+  if (today) {
+    for (const p of today.prayers || []) {
+      const el = document.createElement('div');
+      const at = Date.parse(p.iso);
+      const isNext = Boolean(next && next.iso === p.iso);
+      el.className = 'sx-prayer' + (isNext ? ' is-next' : '') +
+        (!isNext && Number.isFinite(at) && at <= serverNow() ? ' is-past' : '') + (p.key === 'sunrise' ? ' is-muted' : '');
+      if (isNext) el.setAttribute('aria-current', 'time');
+      const name = document.createElement('div'); name.className = 'sx-prayer-name';
+      name.textContent = p.key === 'dhuhr' && p.jumua ? t('prayers.jumua') : prayerLabel(p.key);
+      const time = document.createElement('div'); time.className = 'sx-prayer-time sx-numeric'; time.textContent = p.time;
+      el.append(name, time);
+      time.title = t('dashboard.adhan');
+      if (p.iqama) {
+        const iq = document.createElement('div'); iq.className = 'sx-prayer-iqama';
+        const iqLabel = document.createElement('span'); iqLabel.textContent = t('dashboard.iqama');
+        const iqTime = document.createElement('span'); iqTime.className = 'sx-numeric'; iqTime.textContent = p.iqama.time;
+        iq.append(iqLabel, iqTime);
+        el.append(iq);
+      }
+      strip.append(el);
+    }
+    document.getElementById('fallbackNote').hidden = !today.fallback;
+  } else {
+    const el = document.createElement('div'); el.className = 'sx-muted'; el.textContent = t('dashboard.noPrayerData');
+    strip.append(el);
+  }
+  // location & method
+  if (state.planning) {
+    document.getElementById('locLine').textContent = state.planning.locationLabel || state.planning.cityLabel || '—';
+    document.getElementById('tzLine').textContent = state.planning.tz || '';
+    const methodKey = state.planning.calculationMethod;
+    document.getElementById('methodLine').textContent = t('methods.' + methodKey) !== 'methods.' + methodKey
+      ? t('methods.' + methodKey) : methodKey;
+    document.getElementById('madhabLine').textContent = state.planning.madhab === 'Hanafi' ? t('wizard.madhabHanafi') : t('wizard.madhabShafi');
+  }
+  // health chips
+  const chips = document.getElementById('healthChips');
+  chips.replaceChildren();
+  const h = state.health || {};
+  const healthKnown = Boolean(state.health && state.health.ok);
+  function chip(label, value, cls) {
+    const row = document.createElement('div'); row.className = 'sx-status ' + (cls || '');
+    const dot = document.createElement('span'); dot.className = 'sx-dot';
+    const name = document.createElement('span'); name.className = 'sx-status-label'; name.textContent = label;
+    const val = document.createElement('span'); val.className = 'sx-status-value'; val.textContent = value;
+    row.append(dot, name, val);
+    chips.append(row);
+  }
+  if (healthKnown) {
+    // MQTT switched off by configuration is a choice, not a fault: neutral, never "disconnected".
+    if (h.mqtt_state === 'disabled') chip(t('status.mqtt'), t('common.disabled'), '');
+    else chip(t('status.mqtt'), h.mqtt_connected ? t('status.connected') : t('status.disconnected'), h.mqtt_connected ? 'is-ok' : 'is-warn');
+    const knxKey = 'status.knxState.' + String(h.knx_state || '');
+    chip(t('status.knx'), h.knx_state ? (t(knxKey) !== knxKey ? t(knxKey) : String(h.knx_state)) : '—', ['connected'].includes(h.knx_state) ? 'is-ok' : '');
+    chip(t('status.scheduler'), h.schedulers_disabled ? t('status.offline') : t('status.online'), h.schedulers_disabled ? 'is-warn' : 'is-ok');
+    if (h.dry_run) chip(t('dashboard.mode'), t('status.dryRun') + ' · DRY_RUN', 'is-warn');
+  } else {
+    for (const k of ['status.mqtt', 'status.knx', 'status.scheduler']) chip(t(k), '—', '');
+  }
+  document.getElementById('versionLine').textContent = 'SE7ENX v' + (h.version || '?') + ' · ' + (h.edition || '');
+  // updates
+  const ub = document.getElementById('updateBody');
+  const u = state.update;
+  if (u) {
+    ub.replaceChildren();
+    const cur = document.createElement('div'); cur.className = 'sx-numeric hm-update-version';
+    cur.textContent = t('update.currentVersion') + ': v' + u.currentVersion + ' · ' + t('update.channel') + ': ' + (u.channel === 'beta' ? t('update.beta') : t('update.stable'));
+    ub.append(cur);
+    const status = document.createElement('div');
+    if (u.updateAvailable) {
+      status.className = 'sx-badge is-accent hm-update-status';
+      status.textContent = t('update.available') + ' — v' + u.latestVersion;
+    } else if (u.feed && u.feed.configured === false) {
+      status.className = 'sx-badge hm-update-status';
+      status.textContent = t('update.feedNotConfigured');
+    } else {
+      status.className = 'sx-badge is-ok hm-update-status';
+      status.textContent = t('update.upToDate');
+    }
+    ub.append(status);
+    if (u.updateAvailable && u.notes) {
+      const notes = document.createElement('div'); notes.className = 'sx-muted hm-update-note';
+      notes.textContent = t('update.releaseNotes') + ': ' + u.notes;
+      ub.append(notes);
+    }
+    const auto = document.createElement('div'); auto.className = 'sx-muted hm-update-note';
+    auto.textContent = t('update.autoDisabled');
+    ub.append(auto);
+  }
+  // notifications
+  const nl = document.getElementById('notifList');
+  nl.replaceChildren();
+  const list = (state.notifs && state.notifs.notifications) || [];
+  if (!list.length) { const e = document.createElement('div'); e.className = 'sx-muted'; e.textContent = t('notify.empty'); nl.append(e); }
+  for (const n of list.slice(0, 6)) {
+    const el = document.createElement('div');
+    el.className = 'sx-notif is-' + (n.severity || 'info');
+    const head = document.createElement('div'); head.className = 'sx-notif-head';
+    const sev = document.createElement('span'); sev.className = 'sx-sev';
+    sev.textContent = t('notify.' + (n.severity === 'critical' ? 'critical' : n.severity === 'warning' ? 'warning' : 'info'));
+    const txt = notifText(n);
+    const ttl = document.createElement('strong'); ttl.textContent = txt.title;
+    const time = document.createElement('time'); time.className = 'sx-numeric';
+    if (n.at) { time.dateTime = n.at; time.textContent = fmtNotifTime(n.at); }
+    head.append(sev, ttl, time);
+    const msg = document.createElement('div'); msg.className = 'sx-muted'; msg.textContent = txt.message;
+    el.append(head, msg);
+    nl.append(el);
+  }
+  // audio controls
+  renderAudioControls();
+}
+function renderAudioControls() {
+  const sel = document.getElementById('audioDevice');
+  const fileSel = document.getElementById('audioFile');
+  // Rebuild the option lists only when their content (or the language) changes:
+  // the dashboard re-renders every second and must not reset an open dropdown.
+  const saved = state.audioCfg && state.audioCfg.destination;
+  const savedMissing = saved && saved.deviceId && !state.devices.some(d => d.id === saved.deviceId) ? saved : null;
+  const listKey = JSON.stringify([LOCALE, state.devices.map(d => [d.id, d.name, d.protocol, Boolean(d.online)]), state.files,
+    savedMissing && [savedMissing.deviceId, savedMissing.name]]);
+  const listChanged = state.audioListKey !== listKey;
+  if (listChanged) {
+    state.audioListKey = listKey;
+    const cur = sel.value || state.wizard.deviceId || '';
+    sel.replaceChildren();
+    const none = document.createElement('option'); none.value = ''; none.textContent = t('audio.noDevice');
+    sel.append(none);
+    for (const d of state.devices) {
+      const o = document.createElement('option');
+      o.value = d.id;
+      o.textContent = (d.name || d.id) + ' · ' + d.protocol + ' · ' + t(d.online ? 'status.online' : 'status.offline');
+      sel.append(o);
+    }
+    // the saved receiver stays visible (and selected) when the last scan did not find it
+    if (savedMissing) {
+      const o = document.createElement('option');
+      o.value = savedMissing.deviceId;
+      o.textContent = (savedMissing.name || savedMissing.deviceId) + ' · ' + t('audio.savedShort'); // the note below says why
+      sel.append(o);
+    }
+    if (cur) sel.value = cur;
+    const prev = fileSel.value;
+    fileSel.replaceChildren();
+    const nf = document.createElement('option'); nf.value = ''; nf.textContent = '—';
+    fileSel.append(nf);
+    for (const f of state.files) { const o = document.createElement('option'); o.value = f; o.textContent = f; fileSel.append(o); }
+    if (prev) fileSel.value = prev;
+  }
+  // Apply the saved configuration only when it changes (first load, after Save,
+  // or a change made elsewhere) — applying it on every tick reverted unsaved edits.
+  const a = state.audioCfg;
+  const cfgKey = JSON.stringify(a || null);
+  const cfgChanged = state.audioCfgKey !== cfgKey;
+  if (cfgChanged) {
+    state.audioCfgKey = cfgKey;
+    if (a) {
+      document.getElementById('audioEnabled').checked = Boolean(a.enabled);
+      document.getElementById('audioVolume').value = a.volume != null ? a.volume : 70;
+      document.getElementById('volValue').textContent = document.getElementById('audioVolume').value;
+    }
+  }
+  const savedId = a && a.destination && a.destination.deviceId;
+  if (a && (cfgChanged || listChanged)) {
+    if (a.file && (cfgChanged || !fileSel.value) && state.files.includes(a.file)) fileSel.value = a.file;
+    if (savedId && (cfgChanged || !sel.value) && [...sel.options].some(o => o.value === savedId)) sel.value = savedId;
+  }
+  paintVolume();
+  const note = document.getElementById('audioDeviceNote');
+  const d = state.devices.find(x => x.id === sel.value);
+  if (d) note.textContent = d.verification === 'verified' ? t('audio.verified') : t('audio.detected');
+  else if (sel.value && sel.value === savedId) note.textContent = (a.destination.name || savedId) + ' — ' + t('audio.savedReceiver');
+  else note.textContent = '';
+}
+
+// ============ data loading ============
+async function loadData() {
+  const jobs = [
+    api('/api/home/settings').then(d => { state.home = d; state.wizard.tokenRequired = Boolean(d.home && d.home.setupTokenRequired); }).catch(() => {}),
+    api('/health').then(d => {
+      state.health = d;
+      const serverTime = Date.parse(d && d.time);
+      if (Number.isFinite(serverTime)) state.clockOffset = serverTime - Date.now();
+    }).catch(() => {}),
+    api('/api/planning').then(d => { state.planning = d; }).catch(() => {}),
+    api('/api/update-check').then(d => { state.update = d; }).catch(() => {}),
+    api('/api/notifications/recent').then(d => { state.notifs = d; }).catch(() => {}),
+    api('/api/audio').then(d => { state.files = d.files || []; state.audioCfg = (d.audio && d.audio.maghrib) || null; }).catch(() => {}),
+    api('/api/audio/receivers').then(d => { state.devices = d.devices || []; }).catch(() => { state.devices = []; }),
+    api('/api/connections').then(d => { state.connections = d; }).catch(() => {}),
+  ];
+  await Promise.all(jobs);
+  renderAll();
+  maybeOpenWizard();
+}
+function renderAll() { renderDashboard(); if (state.wizard.open) renderWizard(); }
+
+// ============ audio actions ============
+async function refreshReceivers() {
+  const btn = document.getElementById('audioDiscoverBtn');
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = t('audio.discovering');
+  // a failed scan is reported as such (the list below is then the previous scan)
+  let scanError = null;
+  try { await api('/api/audio/discover', {}); } catch (e) { scanError = e; }
+  try {
+    const d = await api('/api/audio/receivers'); state.devices = d.devices || [];
+    if (scanError) toast(scanError.message, 'error'); else toast(t('audio.refresh') + ' ✓', 'ok');
+  } catch (e) { toast((scanError || e).message, 'error'); }
+  btn.disabled = false; btn.removeAttribute('aria-busy'); applyI18n(); renderAll();
+}
+async function saveAudio() {
+  const deviceId = document.getElementById('audioDevice').value;
+  const device = state.devices.find(d => d.id === deviceId);
+  const body = {
+    enabled: document.getElementById('audioEnabled').checked,
+    volume: Number(document.getElementById('audioVolume').value)
+  };
+  if (device) body.destination = { deviceId: device.id, protocol: device.protocol, address: device.address, name: device.name };
+  if (document.getElementById('audioFile').value) body.file = document.getElementById('audioFile').value;
+  try {
+    await api('/api/home/audio', body);
+    state.wizard.deviceId = deviceId || null;
+    await api('/api/home/settings', { audio: { destination: device ? { deviceId: device.id, protocol: device.protocol, address: device.address, name: device.name } : null } }).catch(() => {});
+    toast(t('audio.saved'), 'ok');
+    const d = await api('/api/audio'); state.audioCfg = (d.audio && d.audio.maghrib) || null;
+    renderAll();
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function testAdhan() {
+  const btn = document.getElementById('audioTestBtn');
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = t('audio.testing');
+  try {
+    const deviceId = document.getElementById('audioDevice').value;
+    const device = state.devices.find(d => d.id === deviceId);
+    const file = document.getElementById('audioFile').value || (state.files[0] || '');
+    const body = { prayer: 'maghrib', volume: Number(document.getElementById('audioVolume').value) };
+    if (device) body.destination = { deviceId: device.id, protocol: device.protocol, address: device.address, name: device.name };
+    if (file) body.file = file;
+    const r = await api('/api/audio/test-play', body);
+    toast(r.message || (r.ok ? t('audio.testSent') : t('audio.testFailed')), r.ok ? 'ok' : 'error');
+    document.getElementById('audioStatus').textContent = r.message || '';
+  } catch (e) { toast(t('audio.testFailed') + ' — ' + e.message, 'error'); }
+  btn.disabled = false; btn.removeAttribute('aria-busy'); applyI18n();
+}
+async function uploadAdhan(file) {
+  const safe = file.name.replace(/[^A-Za-z0-9._-]/g, '-');
+  if (!/\.(mp3|wav|ogg)$/i.test(safe)) { toast(t('audio.testFailed'), 'error'); return; }
+  const buf = await file.arrayBuffer();
+  const r = await fetch('/api/audio/' + encodeURIComponent(safe), {
+    method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: buf
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.ok) { toast(t('common.save') + ' ✓ ' + safe, 'ok'); state.files.push(safe); renderAudioControls(); document.getElementById('audioFile').value = safe; }
+  else toast(data.error || 'upload failed', 'error');
+}
+
+// ============ wizard ============
+const CITIES = { loaded: false, countries: [] };
+async function loadCities() {
+  if (CITIES.loaded) return;
+  const d = await (await fetch('/data/cities.json')).json();
+  CITIES.countries = d.countries; CITIES.loaded = true;
+}
+const STEPS = ['language', 'countryCity', 'method', 'preferences', 'audio', 'confirm'];
+function stepKey(i) { return STEPS[i - 1]; }
+function openWizard() { state.wizard.open = true; document.getElementById('wizard').hidden = false; renderWizard(); }
+function closeWizard() { state.wizard.open = false; document.getElementById('wizard').hidden = true; }
+function maybeOpenWizard() {
+  if (state.home && state.home.home && state.home.home.setupComplete === false) openWizard();
+}
+function renderWizard() {
+  const w = state.wizard;
+  // prefill from existing config on first open
+  if (!w._prefilled) {
+    w._prefilled = true;
+    if (state.home && state.home.home) {
+      w.notifyBefore = state.home.home.notifyBeforeMinutes || 10;
+    }
+    if (state.planning) {
+      w.method = state.planning.calculationMethod || w.method;
+      w.madhab = state.planning.madhab || w.madhab;
+    }
+    if (state.audioCfg) { w.enabled = Boolean(state.audioCfg.enabled); w.volume = state.audioCfg.volume || 70; }
+  }
+  const stepper = document.getElementById('stepper');
+  stepper.replaceChildren();
+  STEPS.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'sx-step' + (i + 1 === w.step ? ' is-active' : i + 1 < w.step ? ' is-done' : '');
+    el.textContent = i + 1 + '. ' + t('wizard.' + ({ language: 'chooseLanguage', countryCity: 'countryCityTitle', method: 'methodTitle', preferences: 'preferencesTitle', audio: 'audioTitle', confirm: 'confirmTitle' }[s]));
+    stepper.append(el);
+  });
+  document.getElementById('wizStepLabel').textContent = t('common.step') + ' ' + w.step + ' ' + t('common.of') + ' ' + STEPS.length;
+  document.getElementById('wizBack').disabled = w.step === 1;
+  document.getElementById('wizNext').textContent = w.step === STEPS.length ? t('wizard.finishSetup') : t('common.next');
+  const body = document.getElementById('wizardBody');
+  body.replaceChildren();
+  const H = (txt) => { const el = document.createElement('h2'); el.className = 'sx-section-title'; el.textContent = txt; return el; };
+  const P = (txt) => { const el = document.createElement('p'); el.className = 'sx-muted'; el.textContent = txt; return el; };
+  // P3 security: fresh installs on a network require the setup claim token
+  // (printed on the device console). Field is shown on every step until the
+  // server stops requiring it; the token lives in memory only.
+  if (state.wizard.tokenRequired) {
+    const tf = document.createElement('div'); tf.className = 'sx-field sx-card-accent sx-card';
+    tf.style.padding = '12px';
+    const tl = document.createElement('label'); tl.textContent = t('wizard.setupTokenTitle');
+    const ti = document.createElement('input'); ti.className = 'sx-input'; ti.autocomplete = 'off';
+    ti.placeholder = t('wizard.tokenPlaceholder'); ti.value = state.wizard.setupToken;
+    ti.addEventListener('change', () => { state.wizard.setupToken = ti.value.trim(); });
+    const help = document.createElement('div'); help.className = 'sx-muted'; help.textContent = t('wizard.setupTokenHelp');
+    tf.append(tl, ti, help);
+    body.append(tf);
+  }
+  if (w.step === 1) {
+    body.append(H(t('wizard.welcomeText')), P(t('wizard.chooseLanguage')));
+    const langs = [['en', 'English'], ['ar', 'العربية'], ['fr', 'Français']];
+    for (const [code, label] of langs) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sx-btn' + (LOCALE === code ? ' sx-btn-primary' : '');
+      b.style.marginInlineEnd = '8px'; b.textContent = label;
+      b.addEventListener('click', () => setLocale(code, true).then(renderWizard));
+      body.append(b);
+    }
+  } else if (w.step === 2) {
+    body.append(H(t('wizard.countryCityTitle')), P(t('wizard.countryCityHelp')));
+    const cF = document.createElement('div'); cF.className = 'sx-field';
+    const cL = document.createElement('label'); cL.textContent = t('wizard.country');
+    const cS = document.createElement('select'); cS.className = 'sx-select'; cS.id = 'wizCountry';
+    const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = '—';
+    cS.append(placeholder);
+    for (const c of CITIES.countries) {
+      const o = document.createElement('option'); o.value = c.c;
+      o.textContent = LOCALE === 'ar' ? c.ar : (LOCALE === 'fr' ? c.fr : c.en);
+      cS.append(o);
+    }
+    cS.value = w.country || '';
+    cS.addEventListener('change', () => { w.country = cS.value; w.city = null; renderWizard(); });
+    cF.append(cL, cS);
+    const cityF = document.createElement('div'); cityF.className = 'sx-field';
+    const cityL = document.createElement('label'); cityL.textContent = t('wizard.city');
+    const cityS = document.createElement('select'); cityS.className = 'sx-select'; cityS.id = 'wizCity';
+    const country = CITIES.countries.find(c => c.c === w.country);
+    if (country) {
+      for (const city of country.cities) {
+        const o = document.createElement('option'); o.value = city.n;
+        o.textContent = LOCALE === 'ar' && city.ar ? city.ar : city.n;
+        o.dataset.lat = city.lat; o.dataset.lon = city.lon; o.dataset.tz = city.tz || country.tz;
+        cityS.append(o);
+      }
+      cityS.value = w.city || country.cities[0].n;
+      w.city = cityS.value;
+      const sel = country.cities.find(x => x.n === cityS.value);
+      if (sel) { w.lat = sel.lat; w.lon = sel.lon; }
+    }
+    cityS.addEventListener('change', () => {
+      w.city = cityS.value;
+      const sel = country.cities.find(x => x.n === cityS.value);
+      if (sel) { w.lat = sel.lat; w.lon = sel.lon; }
+    });
+    cityF.append(cityL, cityS);
+    body.append(cF, cityF);
+    const geoBtn = document.createElement('button'); geoBtn.type = 'button'; geoBtn.className = 'sx-btn';
+    geoBtn.textContent = t('wizard.useMyLocation');
+    geoBtn.addEventListener('click', () => {
+      geoBtn.disabled = true; geoBtn.textContent = t('wizard.locating');
+      navigator.geolocation.getCurrentPosition(pos => {
+        w.lat = Math.round(pos.coords.latitude * 10000) / 10000;
+        w.lon = Math.round(pos.coords.longitude * 10000) / 10000;
+        w.country = w.country || ''; w.city = w.city || t('wizard.locationOk');
+        geoBtn.textContent = t('wizard.locationOk');
+      }, () => { toast(t('wizard.locationFailed'), 'error'); geoBtn.disabled = false; applyI18n(); }, { timeout: 8000 });
+    });
+    body.append(geoBtn);
+    const adv = document.createElement('details'); adv.style.marginTop = '10px';
+    const sum = document.createElement('summary'); sum.className = 'sx-muted'; sum.textContent = t('wizard.manualLocation');
+    const latF = document.createElement('div'); latF.className = 'sx-field'; latF.style.marginTop = '8px';
+    latF.innerHTML = '<label>' + t('wizard.latitude') + '</label>';
+    const latI = document.createElement('input'); latI.className = 'sx-input'; latI.type = 'number'; latI.step = '0.0001'; latI.min = '-90'; latI.max = '90'; latI.value = w.lat != null ? w.lat : '';
+    latF.append(latI);
+    const lonF = document.createElement('div'); lonF.className = 'sx-field';
+    lonF.innerHTML = '<label>' + t('wizard.longitude') + '</label>';
+    const lonI = document.createElement('input'); lonI.className = 'sx-input'; lonI.type = 'number'; lonI.step = '0.0001'; lonI.min = '-180'; lonI.max = '180'; lonI.value = w.lon != null ? w.lon : '';
+    lonF.append(lonI);
+    latI.addEventListener('change', () => { w.lat = Number(latI.value); w.city = null; });
+    lonI.addEventListener('change', () => { w.lon = Number(lonI.value); w.city = null; });
+    adv.append(sum, latF, lonF);
+    body.append(adv);
+  } else if (w.step === 3) {
+    body.append(H(t('wizard.methodTitle')), P(t('wizard.methodHelp')));
+    const sel = document.createElement('select'); sel.className = 'sx-select'; sel.id = 'wizMethod';
+    for (const m of ['UOIF', 'MWL', 'ISNA', 'UMM_AL_QURA', 'EGYPT', 'KARACHI', 'ALGERIA', 'DUBAI', 'KUWAIT', 'QATAR', 'SINGAPORE', 'TURKEY', 'TEHRAN', 'MOONSIGHTING']) {
+      const o = document.createElement('option'); o.value = m;
+      o.textContent = t('methods.' + m) !== 'methods.' + m ? t('methods.' + m) : m;
+      if (m === w.method) o.selected = true;
+      sel.append(o);
+    }
+    sel.addEventListener('change', () => { w.method = sel.value; });
+    body.append(sel);
+    const mad = document.createElement('div'); mad.className = 'sx-field'; mad.style.marginTop = '12px';
+    mad.innerHTML = '<label>' + t('wizard.asrTitle') + '</label>';
+    const madS = document.createElement('select'); madS.className = 'sx-select';
+    [['Shafi', 'wizard.madhabShafi'], ['Hanafi', 'wizard.madhabHanafi']].forEach(([v, k]) => {
+      const o = document.createElement('option'); o.value = v; o.textContent = t(k);
+      if (v === w.madhab) o.selected = true;
+      madS.append(o);
+    });
+    madS.addEventListener('change', () => { w.madhab = madS.value; });
+    mad.append(madS);
+    body.append(mad);
+  } else if (w.step === 4) {
+    body.append(H(t('wizard.preferencesTitle')), P(t('wizard.preferencesHelp')));
+    const f = document.createElement('div'); f.className = 'sx-field';
+    f.innerHTML = '<label>' + t('wizard.notifyBefore') + '</label>';
+    const r = document.createElement('input'); r.type = 'number'; r.className = 'sx-input'; r.min = '0'; r.max = '120'; r.value = w.notifyBefore;
+    r.addEventListener('change', () => { w.notifyBefore = Math.max(0, Math.min(120, Number(r.value) || 0)); });
+    f.append(r);
+    body.append(f);
+  } else if (w.step === 5) {
+    body.append(H(t('wizard.audioTitle')), P(t('wizard.audioHelp')));
+    const devF = document.createElement('div'); devF.className = 'sx-field';
+    devF.innerHTML = '<label>' + t('audio.device') + '</label>';
+    const sel = document.getElementById('audioDevice').cloneNode(true);
+    sel.id = 'wizAudioDevice';
+    sel.value = state.wizard.deviceId || document.getElementById('audioDevice').value || '';
+    sel.addEventListener('change', () => { state.wizard.deviceId = sel.value; });
+    devF.append(sel);
+    const volF = document.createElement('div'); volF.className = 'sx-field';
+    volF.innerHTML = '<label>' + t('audio.volume') + ' · ' + w.volume + '</label>';
+    const rng = document.createElement('input'); rng.type = 'range'; rng.min = '0'; rng.max = '100'; rng.value = w.volume;
+    rng.addEventListener('input', () => { w.volume = Number(rng.value); volF.querySelector('label').textContent = t('audio.volume') + ' · ' + w.volume; });
+    volF.append(rng);
+    const fileF = document.createElement('div'); fileF.className = 'sx-field';
+    fileF.innerHTML = '<label>Adhan file (.mp3 / .wav / .ogg)</label>';
+    const fileI = document.createElement('input'); fileI.type = 'file'; fileI.className = 'sx-input'; fileI.accept = '.mp3,.wav,.ogg,audio/*';
+    fileI.addEventListener('change', () => { if (fileI.files[0]) uploadAdhan(fileI.files[0]); });
+    fileF.append(fileI);
+    const testBtn = document.createElement('button'); testBtn.type = 'button'; testBtn.className = 'sx-btn sx-btn-primary';
+    testBtn.textContent = t('audio.testAdhan');
+    testBtn.addEventListener('click', () => { state.wizard.deviceId = sel.value; testAdhan(); });
+    const chk = document.createElement('div'); chk.className = 'sx-check';
+    chk.innerHTML = '<input type="checkbox" id="wizAudioEnabled"' + (w.enabled ? ' checked' : '') + '><label for="wizAudioEnabled">' + t('audio.adhanEnabled') + '</label>';
+    chk.querySelector('input').addEventListener('change', e => { w.enabled = e.target.checked; });
+    const disc = document.createElement('button'); disc.type = 'button'; disc.className = 'sx-btn';
+    disc.textContent = t('audio.discover'); disc.style.marginInlineStart = '8px';
+    disc.addEventListener('click', refreshReceivers);
+    body.append(devF, volF, fileF, chk, testBtn, disc);
+  } else if (w.step === 6) {
+    body.append(H(t('wizard.confirmTitle')), P(t('wizard.confirmHelp')));
+    const country = CITIES.countries.find(c => c.c === w.country);
+    const rows = [
+      [t('wizard.reviewLocation'), (w.city || '') + (country ? ' · ' + (LOCALE === 'ar' ? country.ar : LOCALE === 'fr' ? country.fr : country.en) : '') + ' · ' + (w.lat != null ? w.lat + ', ' + w.lon : '')],
+      [t('wizard.reviewMethod'), t('methods.' + w.method) + ' · ' + (w.madhab === 'Hanafi' ? t('wizard.madhabHanafi') : t('wizard.madhabShafi'))],
+      [t('wizard.preferences'), w.notifyBefore + ' min'],
+      [t('wizard.reviewAudio'), (state.devices.find(d => d.id === (w.deviceId || '')) || {}).name || t('audio.noDevice') + ' · ' + t('audio.volume') + ' ' + w.volume],
+    ];
+    for (const [k, v] of rows) {
+      const line = document.createElement('div'); line.style.marginBottom = '8px';
+      const kEl = document.createElement('span'); kEl.className = 'sx-muted'; kEl.textContent = k + ': ';
+      const vEl = document.createElement('strong'); vEl.textContent = v;
+      line.append(kEl, vEl);
+      body.append(line);
+    }
+  }
+}
+async function finishWizard() {
+  const w = state.wizard;
+  try {
+    const cityLabel = w.city || (w.lat != null ? (w.lat + ', ' + w.lon) : 'Home');
+    await api('/api/settings', {
+      city: String(cityLabel).slice(0, 80), lat: Number(w.lat), lon: Number(w.lon),
+      source: 'geo', calculationMethod: w.method, madhab: w.madhab, mawaqit: ''
+    });
+    const device = state.devices.find(d => d.id === (w.deviceId || ''));
+    const audioBody = { enabled: w.enabled && Boolean(device) && Boolean(document.getElementById('audioFile') && (document.getElementById('audioFile').value || state.files[0])), volume: w.volume };
+    if (device) audioBody.destination = { deviceId: device.id, protocol: device.protocol, address: device.address, name: device.name };
+    const fileVal = (document.getElementById('audioFile') && document.getElementById('audioFile').value) || state.files[0];
+    if (fileVal) audioBody.file = fileVal;
+    await api('/api/home/audio', audioBody);
+    await api('/api/home/settings', {
+      setupComplete: true, language: LOCALE, country: w.country || '',
+      notifyBeforeMinutes: w.notifyBefore, audio: device ? { destination: { deviceId: device.id, protocol: device.protocol, address: device.address, name: device.name } } : { destination: null }
+    });
+    toast(t('wizard.setupCompleteText'), 'ok');
+    closeWizard();
+    loadData();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ============ theme ============
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('se7enx.theme', theme);
+}
+setTheme(localStorage.getItem('se7enx.theme') || 'dark');
+
+// ============ wiring ============
+document.getElementById('langSelect').addEventListener('change', e => setLocale(e.target.value, true));
+document.getElementById('themeBtn').addEventListener('click', () =>
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+document.getElementById('setupBtn').addEventListener('click', () => { loadCities().then(openWizard); });
+document.getElementById('wizBack').addEventListener('click', () => { if (state.wizard.step > 1) { state.wizard.step--; renderWizard(); } });
+document.getElementById('wizNext').addEventListener('click', () => {
+  const w = state.wizard;
+  if (w.step === STEPS.length) return finishWizard();
+  if (w.step === 2 && w.lat == null) { toast(t('wizard.locationFailed'), 'error'); return; }
+  w.step++; renderWizard();
+});
+document.getElementById('audioDiscoverBtn').addEventListener('click', refreshReceivers);
+document.getElementById('audioSaveBtn').addEventListener('click', saveAudio);
+document.getElementById('audioTestBtn').addEventListener('click', testAdhan);
+document.getElementById('audioVolume').addEventListener('input', e => { document.getElementById('volValue').textContent = e.target.value; paintVolume(); });
+
+// boot
+(async () => {
+  await loadCities();
+  await setLocale(LOCALE, false);
+  await loadData();
+  setInterval(renderClock, 1000); renderClock();
+  setInterval(() => { renderDashboard(); }, 1000); // live countdown
+  setInterval(loadData, 60000);
+})();
+</script>
+</body>
+</html>

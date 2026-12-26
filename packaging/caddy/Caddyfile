@@ -1,0 +1,25 @@
+# SE7ENX behind Caddy. Tested with Caddy 2.11.9 by qa/https-proxy-check.js
+# (see docs/INSTALL.md §2).
+#
+# Install: copy to /etc/caddy/Caddyfile, set your name, `sudo systemctl reload caddy`.
+# SE7ENX side (/etc/se7enx/se7enx.env), then restart se7enx:
+#   SE7ENX_TRUST_PROXY=loopback     # believe X-Forwarded-* from this proxy only
+#   SE7ENX_LISTEN_HOST=127.0.0.1    # the plain-HTTP port is not reachable from the network
+#
+# With a public name pointing at this host (ports 80 and 443 reachable), Caddy
+# obtains and renews a Let's Encrypt certificate by itself and redirects HTTP
+# to HTTPS. For a LAN-only name, add ONE of these lines inside the block:
+#   tls internal                                # Caddy's own CA: install its root on each device
+#   tls /etc/se7enx/tls/cert.pem /etc/se7enx/tls/key.pem   # your own CA
+#
+# Caddy passes Host unchanged, REPLACES X-Forwarded-For with the client
+# address (incoming values are ignored: no trusted_proxies), sets
+# X-Forwarded-Proto, and streams Server-Sent Events (/events) unbuffered.
+se7enx.example.org {
+	# Browsers use HTTPS only for this name for a year (once HTTPS works).
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy 127.0.0.1:3000
+}

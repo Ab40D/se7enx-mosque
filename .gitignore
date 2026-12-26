@@ -1,0 +1,19 @@
+node_modules/
+demo-data/
+dist/
+*.log
+.env
+# Data of a local installation or test run: never commit it.
+settings.json
+secrets.json
+accounts.json
+sessions.json
+notices.json
+fired.json
+calendar.json
+triggers.json
+display-settings.json
+event-history.json
+instance.json
+*.bak
+*.enc

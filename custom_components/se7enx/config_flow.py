@@ -43,6 +43,9 @@ from .const import (
 )
 
 TOKEN_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+# Example addresses shown under the URL field. Home Assistant does not allow URLs
+# inside translation strings, so they are passed as description placeholders.
+URL_EXAMPLES = {"local_example": "http://se7enx.local:3000", "https_example": "https://se7enx.example.org"}
 
 
 async def _async_validate(hass: HomeAssistant, url: str, token: str, verify_ssl: bool) -> tuple[dict[str, Any], dict[str, str]]:
@@ -124,7 +127,9 @@ class Se7enxConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_VERIFY_SSL, default=defaults.get(CONF_VERIFY_SSL, True)): BooleanSelector(),
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="user", data_schema=schema, errors=errors, description_placeholders=URL_EXAMPLES
+        )
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> FlowResult:
         """The stored token was rejected (revoked, account disabled...)."""

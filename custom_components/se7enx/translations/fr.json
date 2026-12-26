@@ -10,7 +10,7 @@
           "verify_ssl": "Vérifier le certificat TLS"
         },
         "data_description": {
-          "url": "Par exemple http://se7enx.local:3000 ou https://se7enx.example.org",
+          "url": "Par exemple {local_example} ou {https_example}",
           "token": "Commence par sx_. Il est enregistré dans Home Assistant et n'est plus affiché."
         }
       },

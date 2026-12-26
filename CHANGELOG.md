@@ -5,6 +5,14 @@ check compares plain `MAJOR.MINOR.PATCH` versions, so a release candidate keeps
 the version of the release it prepares and is identified by its tag
 (`v1.2.0-rc.2`).
 
+## Unreleased
+
+### Fixed
+- Home Assistant integration: the example server addresses under the URL field
+  are passed by the config flow as description placeholders. The current
+  hassfest refuses URLs inside translation strings; Home Assistant shows the
+  same text as before.
+
 ## 1.2.0-rc.2 public package — first public download
 
 The first public release (`se7enx-1.2.0-rc.2.tar.gz`, and tag `v1.2.0-rc.2` of

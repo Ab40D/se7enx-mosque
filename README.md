@@ -26,7 +26,8 @@ Arabic and French.
 
 - **Release 1.2.0-rc.2:** see [Releases](https://github.com/Ab40D/se7enx-mosque/releases)
   for the application archive, the Home Assistant zip and their SHA-256
-  checksums. The archive holds the same application files as this repository.
+  checksums. The archive holds the application files of the tag
+  `v1.2.0-rc.2`.
 - **Home Assistant integration:** its own repository,
   [Ab40D/se7enx-home-assistant](https://github.com/Ab40D/se7enx-home-assistant).
 - Or clone this repository and install from it: the guides below work the same

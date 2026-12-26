@@ -10,7 +10,7 @@
           "verify_ssl": "التحقق من شهادة TLS"
         },
         "data_description": {
-          "url": "مثال: http://se7enx.local:3000 أو https://se7enx.example.org",
+          "url": "مثال: {local_example} أو {https_example}",
           "token": "يبدأ بـ sx_. يُحفظ في Home Assistant ولا يُعرض مرة أخرى."
         }
       },
